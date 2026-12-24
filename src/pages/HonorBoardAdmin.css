@@ -345,3 +345,21 @@
     color: #07356A;
   }
 }
+.main-content-area {
+  direction: rtl;
+}
+
+.admin-header-row,
+.hb-status-banner,
+.hb-toolbar-row {
+  direction: rtl;
+}
+
+.hb-table {
+  direction: rtl;
+}
+
+.hb-table th,
+.hb-table td {
+  text-align: center;
+}

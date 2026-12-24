@@ -1,109 +1,113 @@
-import React, { useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import Sidebar from '../components/Sidebar';
+import api from '../api/client';
 import './HonorBoardAdmin.css';
 
-const ELIGIBLE_STUDENTS_SOURCE = [
-  { id: '12022050114', name: 'زينة محمد الرواشدة', major: 'علم الحاسوب', gpa: 96.40, hours: 15, notes: '' },
-  { id: '12022050101', name: 'أصيل أحمد الهباهبة', major: 'علم الحاسوب', gpa: 94.80, hours: 18, notes: 'خريج' },
-  { id: '12023050209', name: 'سارة خالد المجالي', major: 'هندسة البرمجيات', gpa: 93.60, hours: 18, notes: '' },
-  { id: '12023050312', name: 'عمر سامي الخطيب', major: 'الأمن السيبراني', gpa: 91.25, hours: 16, notes: '' },
-  { id: '12024050405', name: 'رنيم طارق الكركي', major: 'الذكاء الاصطناعي', gpa: 89.50, hours: 15, notes: '' },
-  { id: '12022050188', name: 'حمزة إبراهيم الجازي', major: 'علم الحاسوب', gpa: 86.75, hours: 15, notes: 'خريج' },
-  { id: '12023050299', name: 'بشار وليد النعيمات', major: 'هندسة البرمجيات', gpa: 84.50, hours: 17, notes: '' },
-];
+function getApiErrorMessage(err, fallback) {
+  return (
+    err?.message ||
+    err?.data?.message ||
+    err?.response?.data?.message ||
+    fallback
+  );
+}
 
 export default function HonorBoardAdmin() {
   const [selectedMajor, setSelectedMajor] = useState('الكل');
 
-  const [honorList, setHonorList] = useState(() => {
-    const saved = localStorage.getItem('masar_honor_board_data');
-    if (saved) {
-      const parsed = JSON.parse(saved);
-      return Array.isArray(parsed) ? parsed : parsed.students || [];
-    }
-    return [];
-  });
+  const [semester, setSemester] = useState(null); // { id, label }
+  const [status, setStatus] = useState('NOT_CREATED'); // NOT_CREATED | DRAFT | PUBLISHED
+  const [criteria, setCriteria] = useState({ minGpa: 84, minHours: 15 });
+  const [honorList, setHonorList] = useState([]);
 
-  const [isPublished, setIsPublished] = useState(() => {
-    const saved = localStorage.getItem('masar_honor_board_data');
-    if (!saved) return false;
-    const parsed = JSON.parse(saved);
-    return Array.isArray(parsed) ? true : Boolean(parsed.isPublished);
-  });
-
-  const [publishedAt, setPublishedAt] = useState(() => {
-    const saved = localStorage.getItem('masar_honor_board_data');
-    if (!saved) return null;
-    const parsed = JSON.parse(saved);
-    return Array.isArray(parsed) ? null : parsed.publishedAt;
-  });
-
+  const [isLoading, setIsLoading] = useState(true);
+  const [actionLoading, setActionLoading] = useState(''); // '' | 'generate' | 'publish' | 'unpublish'
   const [feedbackMsg, setFeedbackMsg] = useState('');
+  const [errorMsg, setErrorMsg] = useState('');
 
-  const saveToStorage = (studentsData, publishFlag, timeStr) => {
-    const sorted = [...studentsData].sort((a, b) => Number(b.gpa) - Number(a.gpa));
-    localStorage.setItem(
-      'masar_honor_board_data',
-      JSON.stringify({
-        isPublished: publishFlag,
-        semester: 'الفصل الدراسي الحالي 2026 / 2027',
-        publishedAt: timeStr,
-        students: sorted,
-      })
-    );
-  };
+  const isPublished = status === 'PUBLISHED';
 
-  // توليد وإرسال إشعارات تهنئة مخصصة لكل طالب مدرج في لوحة الشرف
-  const dispatchHonorNotifications = (sortedStudents, timeStr) => {
-    const generatedNotifications = sortedStudents.map((student, index) => ({
-      id: `honor-${student.id}-${Date.now()}`,
-      studentId: student.id,
-      type: 'honor',
-      title: '🏆 مبارك إدراجك في لوحة شرف الكلية!',
-      message: `تهنئك عمادة كلية تكنولوجيا المعلومات لحصولك على المركز (#${index + 1}) على مستوى الكلية بمعدل فصلي ${Number(student.gpa).toFixed(2)}%.`,
-      date: timeStr,
-      isRead: false,
-    }));
-
-    localStorage.setItem('masar_honor_notifications', JSON.stringify(generatedNotifications));
-  };
-
-  // فرز وإظهار الطلبة المستوفين للشروط (15 ساعة فأكثر ومعدل 84% فأعلى)
-  const handleAutoFilter = () => {
-    const eligible = ELIGIBLE_STUDENTS_SOURCE
-      .filter((st) => Number(st.gpa) >= 84 && Number(st.hours) >= 15)
-      .sort((a, b) => Number(b.gpa) - Number(a.gpa));
-
-    setHonorList(eligible);
-    if (isPublished) {
-      saveToStorage(eligible, true, publishedAt);
-      dispatchHonorNotifications(eligible, publishedAt);
+  const fetchHonorBoard = useCallback(async () => {
+    setIsLoading(true);
+    setErrorMsg('');
+    try {
+      const { data } = await api.get('/admin/honor-board');
+      setSemester(data.semester || null);
+      setStatus(data.status || 'NOT_CREATED');
+      setCriteria(data.criteria || { minGpa: 84, minHours: 15 });
+      setHonorList(Array.isArray(data.entries) ? data.entries : []);
+    } catch (err) {
+      setErrorMsg(
+        getApiErrorMessage(err, 'تعذّر تحميل بيانات لوحة الشرف، حاول مرة أخرى.')
+      );
+    } finally {
+      setIsLoading(false);
     }
-    setFeedbackMsg(`⚡ تم فرز وإظهار ${eligible.length} طالب/ة مستوفين لشروط لوحة الشرف (84% فأعلى / 15 ساعة فأكثر).`);
+  }, []);
+
+  useEffect(() => {
+    fetchHonorBoard();
+  }, [fetchHonorBoard]);
+
+  // فرز وإظهار الطلبة المستوفين للشروط من الباك إند
+  const handleAutoFilter = async () => {
+    if (isPublished || actionLoading) return;
+    setActionLoading('generate');
+    setFeedbackMsg('');
+    setErrorMsg('');
+
+    try {
+      const { data } = await api.post('/admin/honor-board/generate');
+      setFeedbackMsg(`⚡ ${data.message}`);
+      await fetchHonorBoard();
+      setSelectedMajor('الكل');
+    } catch (err) {
+      setErrorMsg(
+        getApiErrorMessage(err, 'تعذّر فرز الطلبة، حاول مرة أخرى.')
+      );
+    } finally {
+      setActionLoading('');
+    }
   };
 
-  // نشر لوحة الشرف + إرسال الإشعارات للطلاب
-  const handlePublish = () => {
-    if (honorList.length === 0) return;
-    const now = new Date().toLocaleString('ar-JO');
-    const sorted = [...honorList].sort((a, b) => Number(b.gpa) - Number(a.gpa));
+  // نشر لوحة الشرف
+  const handlePublish = async () => {
+    if (honorList.length === 0 || actionLoading) return;
+    setActionLoading('publish');
+    setFeedbackMsg('');
+    setErrorMsg('');
 
-    setIsPublished(true);
-    setPublishedAt(now);
-    saveToStorage(sorted, true, now);
-    dispatchHonorNotifications(sorted, now);
-
-    setFeedbackMsg(
-      `📢 تم اعتماد ونشر لوحة الشرف وإرسال إشعارات تهنئة تلقائية لـ (${sorted.length}) طالب/ة بنجاح.`
-    );
+    try {
+      const { data } = await api.patch('/admin/honor-board/publish');
+      setFeedbackMsg(`📢 ${data.message}`);
+      await fetchHonorBoard();
+    } catch (err) {
+      setErrorMsg(
+        getApiErrorMessage(err, 'تعذّر نشر لوحة الشرف.')
+      );
+    } finally {
+      setActionLoading('');
+    }
   };
 
-  // إلغاء النشر وسحب إشعارات اللوحة
-  const handleUnpublish = () => {
-    setIsPublished(false);
-    saveToStorage(honorList, false, publishedAt);
-    localStorage.removeItem('masar_honor_notifications');
-    setFeedbackMsg('🔒 تم إخفاء لوحة الشرف وإلغاء إشعاراتها من حسابات الطلاب.');
+  // إلغاء النشر
+  const handleUnpublish = async () => {
+    if (actionLoading) return;
+    setActionLoading('unpublish');
+    setFeedbackMsg('');
+    setErrorMsg('');
+
+    try {
+      const { data } = await api.patch('/admin/honor-board/unpublish');
+      setFeedbackMsg(`🔒 ${data.message}`);
+      await fetchHonorBoard();
+    } catch (err) {
+      setErrorMsg(
+        getApiErrorMessage(err, 'تعذّر إلغاء نشر لوحة الشرف.')
+      );
+    } finally {
+      setActionLoading('');
+    }
   };
 
   // طباعة الكشف الرسمي
@@ -111,15 +115,21 @@ export default function HonorBoardAdmin() {
     window.print();
   };
 
-  const filteredList = selectedMajor === 'الكل'
-    ? honorList
-    : honorList.filter((st) => st.major === selectedMajor);
+  // التخصصات المتاحة ديناميكياً من بيانات الباك إند
+  const availableMajors = useMemo(() => {
+    return Array.from(new Set(honorList.map((st) => st.major).filter(Boolean)));
+  }, [honorList]);
+
+  const filteredList = useMemo(() => {
+    if (selectedMajor === 'الكل') return honorList;
+    return honorList.filter((st) => st.major === selectedMajor);
+  }, [honorList, selectedMajor]);
 
   return (
-    <div className="dashboard-layout">
+    <div className="dashboard-layout" dir="rtl">
       <Sidebar userRole="admin" />
 
-      <main className="main-content-area">
+      <main className="main-content-area" dir="rtl">
         {/* ترويسة الطباعة الرسمية (تظهر فقط عند الطباعة) */}
         <div className="hb-print-official-header">
           <div className="hb-print-uni-row">
@@ -134,10 +144,10 @@ export default function HonorBoardAdmin() {
             </div>
           </div>
           <h1 className="hb-print-doc-title">
-            كشف لوحة الشرف الرسمي للطلبة المتفوقين - الفصل الدراسي الأول 2026 / 2027
+            كشف لوحة الشرف الرسمي للطلبة المتفوقين{semester?.label ? ` - ${semester.label}` : ''}
           </h1>
           <p className="hb-print-criteria">
-            الطلبة الحاصلون على معدل فصلي (84%) فأعلى بعبء دراسي لا يقل عن (15) ساعة معتمدة
+            الطلبة الحاصلون على معدل فصلي ({criteria.minGpa}%) فأعلى بعبء دراسي لا يقل عن ({criteria.minHours}) ساعة معتمدة
           </p>
         </div>
 
@@ -145,7 +155,9 @@ export default function HonorBoardAdmin() {
           <div>
             <h1 className="admin-page-title">🏆 إنشاء وإدارة لوحة الشرف</h1>
             <p className="admin-page-subtitle">
-              فرز الطلبة المتفوقين أكاديمياً واعتماد القائمة لنشرها في بوابة الطلبة
+              {semester?.label
+                ? `فرز الطلبة المتفوقين أكاديمياً واعتماد القائمة لـ ${semester.label}`
+                : 'فرز الطلبة المتفوقين أكاديمياً واعتماد القائمة لنشرها في بوابة الطلبة'}
             </p>
           </div>
 
@@ -154,7 +166,7 @@ export default function HonorBoardAdmin() {
               type="button"
               className="hb-btn-print"
               onClick={handlePrintOfficialSheet}
-              disabled={filteredList.length === 0}
+              disabled={filteredList.length === 0 || isLoading}
             >
               🖨️ طباعة الكشف الرسمي
             </button>
@@ -164,17 +176,18 @@ export default function HonorBoardAdmin() {
                 type="button"
                 className="hb-btn-publish"
                 onClick={handlePublish}
-                disabled={honorList.length === 0}
+                disabled={honorList.length === 0 || isLoading || Boolean(actionLoading)}
               >
-                📢 نشر لوحة الشرف للطلاب
+                {actionLoading === 'publish' ? 'جاري النشر...' : '📢 نشر لوحة الشرف للطلاب'}
               </button>
             ) : (
               <button
                 type="button"
                 className="hb-btn-unpublish"
                 onClick={handleUnpublish}
+                disabled={isLoading || Boolean(actionLoading)}
               >
-                🔒 إلغاء النشر
+                {actionLoading === 'unpublish' ? 'جاري الإلغاء...' : '🔒 إلغاء النشر'}
               </button>
             )}
           </div>
@@ -182,20 +195,39 @@ export default function HonorBoardAdmin() {
 
         <div className={`hb-status-banner ${isPublished ? 'published' : 'draft'}`}>
           <div>
-            {isPublished
-              ? `🟢 الحالة: منشورة حالياً للطلاب ومُرسلة للإشعارات${publishedAt ? ` • وقت النشر: ${publishedAt}` : ''}`
-              : '🟡 الحالة: مسودة غير منشورة (اضغط على زر الفرز لإظهار الطلبة ثم انشر اللوحة)'}
+            {status === 'PUBLISHED'
+              ? `🟢 الحالة: منشورة حالياً للطلاب${semester?.label ? ` • ${semester.label}` : ''}`
+              : status === 'DRAFT'
+              ? `🟡 الحالة: مسودة غير منشورة (تقدر تنشرها أو تعيد الفرز)${semester?.label ? ` • ${semester.label}` : ''}`
+              : `🟡 الحالة: لم يتم إنشاء لوحة الشرف بعد (اضغط على زر الفرز)${semester?.label ? ` • ${semester.label}` : ''}`}
           </div>
           <span>إجمالي الطلبة: {honorList.length}</span>
         </div>
 
         {feedbackMsg && <div className="hb-feedback-banner">{feedbackMsg}</div>}
+        {errorMsg && (
+          <div
+            className="hb-feedback-banner"
+            role="alert"
+            style={{ background: '#fee2e2', color: '#b91c1c', borderColor: '#fecaca' }}
+          >
+            {errorMsg}
+          </div>
+        )}
 
         <div className="admin-card hb-toolbar-card">
           <div className="hb-toolbar-row">
             <div className="hb-toolbar-actions">
-              <button type="button" className="hb-btn-auto" onClick={handleAutoFilter}>
-                ⚡ فرز المستوفين للشروط (84% فأعلى / 15 ساعة)
+              <button
+                type="button"
+                className="hb-btn-auto"
+                onClick={handleAutoFilter}
+                disabled={isPublished || isLoading || Boolean(actionLoading)}
+                title={isPublished ? 'ألغِ النشر قبل إعادة الفرز' : ''}
+              >
+                {actionLoading === 'generate'
+                  ? 'جاري الفرز...'
+                  : `⚡ فرز المستوفين للشروط (${criteria.minGpa}% فأعلى / ${criteria.minHours} ساعة)`}
               </button>
             </div>
 
@@ -203,13 +235,14 @@ export default function HonorBoardAdmin() {
               className="hb-major-select"
               value={selectedMajor}
               onChange={(e) => setSelectedMajor(e.target.value)}
-              disabled={honorList.length === 0}
+              disabled={honorList.length === 0 || isLoading}
             >
               <option value="الكل">جميع تخصصات الكلية ({honorList.length})</option>
-              <option value="علم الحاسوب">علم الحاسوب</option>
-              <option value="هندسة البرمجيات">هندسة البرمجيات</option>
-              <option value="الأمن السيبراني">الأمن السيبراني</option>
-              <option value="الذكاء الاصطناعي">الذكاء الاصطناعي</option>
+              {availableMajors.map((major) => (
+                <option key={major} value={major}>
+                  {major}
+                </option>
+              ))}
             </select>
           </div>
         </div>
@@ -228,35 +261,44 @@ export default function HonorBoardAdmin() {
                   <th>التخصص</th>
                   <th>المعدل الفصلي</th>
                   <th>عدد الساعات المسجلة</th>
-                  <th>الملاحظات</th>
                 </tr>
               </thead>
               <tbody>
-                {filteredList.length === 0 ? (
+                {isLoading ? (
                   <tr>
-                    <td colSpan="7" className="hb-empty-row">
+                    <td colSpan="6" className="hb-empty-row">
+                      جاري تحميل لوحة الشرف...
+                    </td>
+                  </tr>
+                ) : filteredList.length === 0 ? (
+                  <tr>
+                    <td colSpan="6" className="hb-empty-row">
                       لا يوجد طلبة معروضون حالياً. اضغط على زر "فرز المستوفين للشروط" لإظهار القائمة.
                     </td>
                   </tr>
                 ) : (
-                  filteredList.map((student) => {
-                    const globalRank = honorList.findIndex((s) => s.id === student.id) + 1;
-                    return (
-                      <tr key={student.id}>
-                        <td className="hb-rank-cell">
-                          {globalRank === 1 ? '🥇 1' : globalRank === 2 ? '🥈 2' : globalRank === 3 ? '🥉 3' : globalRank}
-                        </td>
-                        <td className="hb-id-cell">{student.id}</td>
-                        <td className="hb-name-cell">{student.name}</td>
-                        <td>{student.major}</td>
-                        <td>
-                          <span className="hb-gpa-badge">{Number(student.gpa).toFixed(2)}</span>
-                        </td>
-                        <td>{student.hours}</td>
-                        <td className="hb-note-cell">{student.notes || '-'}</td>
-                      </tr>
-                    );
-                  })
+                  filteredList.map((student) => (
+                    <tr key={student.universityId}>
+                      <td className="hb-rank-cell">
+                        {student.rank === 1
+                          ? '🥇 1'
+                          : student.rank === 2
+                          ? '🥈 2'
+                          : student.rank === 3
+                          ? '🥉 3'
+                          : student.rank}
+                      </td>
+                      <td className="hb-id-cell">{student.universityId}</td>
+                      <td className="hb-name-cell">{student.name}</td>
+                      <td>{student.major}</td>
+                      <td>
+                        <span className="hb-gpa-badge">
+                          {Number(student.semesterGpa).toFixed(2)}
+                        </span>
+                      </td>
+                      <td>{student.semesterHours}</td>
+                    </tr>
+                  ))
                 )}
               </tbody>
             </table>
@@ -265,7 +307,6 @@ export default function HonorBoardAdmin() {
 
         {/* تذييل التواقيع الرسمية (يظهر فقط عند الطباعة) */}
         <div className="hb-print-signature-footer">
-          
           <div className="hb-sign-box">
             <strong>عميد كلية تكنولوجيا المعلومات</strong>
             <span>التوقيع والختم: ......................</span>

@@ -1,13 +1,14 @@
-import React, { useState, useEffect } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import Sidebar from '../components/Sidebar';
+import api from '../api/client';
 import './DoctorSchedule.css';
 
 const DAYS_LIST = [
-  { key: 'sunday', label: 'الأحد' },
-  { key: 'monday', label: 'الإثنين' },
-  { key: 'tuesday', label: 'الثلاثاء' },
-  { key: 'wednesday', label: 'الأربعاء' },
-  { key: 'thursday', label: 'الخميس' },
+  { dayOfWeek: 0, key: 'sunday', label: 'الأحد' },
+  { dayOfWeek: 1, key: 'monday', label: 'الإثنين' },
+  { dayOfWeek: 2, key: 'tuesday', label: 'الثلاثاء' },
+  { dayOfWeek: 3, key: 'wednesday', label: 'الأربعاء' },
+  { dayOfWeek: 4, key: 'thursday', label: 'الخميس' },
 ];
 
 const SLOT_ORDINAL_NAMES = [
@@ -29,109 +30,25 @@ const DAY_CHAR_TO_KEY = {
 const WORK_START_MINUTES = 8 * 60;  // 08:00 ص
 const WORK_END_MINUTES = 16 * 60;   // 04:00 م
 
-const CATALOG_STORAGE_KEY = 'masar_published_course_catalog';
-const DEFAULT_DOCTOR_NAME = 'د. إبراهيم الجازي';
-const NEXT_SEMESTER_LABEL = 'الفصل الدراسي الثاني 2026/2027';
+function getApiErrorMessage(err, fallback) {
+  return (
+    err?.message ||
+    err?.data?.message ||
+    err?.response?.data?.message ||
+    fallback
+  );
+}
 
-const DEFAULT_OFFICE_SCHEDULE = {
-  sunday: {
-    enabled: true,
-    slots: [{ id: 'sun-1', from: '11:00', to: '13:00' }],
-  },
-  monday: {
-    enabled: false,
-    slots: [],
-  },
-  tuesday: {
-    enabled: true,
-    slots: [{ id: 'tue-1', from: '11:00', to: '13:00' }],
-  },
-  wednesday: {
-    enabled: false,
-    slots: [],
-  },
-  thursday: {
-    enabled: false,
-    slots: [],
-  },
-};
+function createEmptyOfficeSchedule() {
+  return {
+    sunday: { enabled: false, slots: [] },
+    monday: { enabled: false, slots: [] },
+    tuesday: { enabled: false, slots: [] },
+    wednesday: { enabled: false, slots: [] },
+    thursday: { enabled: false, slots: [] },
+  };
+}
 
-// تطبيع النص العربي لتفادي اختلافات الهمزات أو المسافات عند مطابقة اسم الدكتور
-const normalizeArabic = (text = '') =>
-  text
-    .toString()
-    .trim()
-    .toLowerCase()
-    .replace(/\s+/g, ' ')
-    .replace(/[أإآ]/g, 'ا')
-    .replace(/ة/g, 'ه')
-    .replace(/ى/g, 'ي')
-    .replace(/[\u064B-\u065F]/g, '');
-
-const isCatalogCourseLab = (course) => {
-  if (course?.sessionType === 'lab' || (course?.days || '').trim() === 'خ') {
-    return true;
-  }
-  const cleanName = (course?.name || course?.courseName || '').toLowerCase();
-  return cleanName.includes('مختبر') || cleanName.includes('lab');
-};
-
-const formatCatalogDaysLabel = (daysStr) => {
-  const clean = (daysStr || '').trim();
-  if (clean === 'خ') return 'الخميس';
-  if (clean === 'ن ر' || clean === 'ن ث') return 'إثنين - أربعاء';
-  if (clean === 'ح ث خ') return 'أحد - ثلاثاء - خميس';
-  return clean || '—';
-};
-
-const getCurrentDoctorName = () => {
-  try {
-    const saved = JSON.parse(localStorage.getItem('masar_doctor_submission') || '{}');
-    if (saved?.doctorProfile?.name?.trim()) {
-      return saved.doctorProfile.name.trim();
-    }
-  } catch {
-    // تجاهل خطأ القراءة
-  }
-  return DEFAULT_DOCTOR_NAME;
-};
-
-// TODO: عند الربط مع الباك إند، استبدل القراءة من localStorage بطلب GET /doctor/schedule
-// الذي يرجّع currentSemester و nextSemester مفلترين حسب doctorId للمستخدم المسجّل
-const readNextSemesterCatalog = (doctorName) => {
-  try {
-    const raw = localStorage.getItem(CATALOG_STORAGE_KEY);
-    if (!raw) {
-      return { isPublished: false, publishedAt: null, courses: [] };
-    }
-
-    const parsed = JSON.parse(raw);
-    if (!parsed || !parsed.isPublished) {
-      return {
-        isPublished: false,
-        publishedAt: parsed?.publishedAt || null,
-        courses: [],
-      };
-    }
-
-    const targetName = normalizeArabic(doctorName);
-    const allCourses = Array.isArray(parsed.courses) ? parsed.courses : [];
-    const doctorCourses = allCourses.filter((course) => {
-      const courseDoctor = course?.doctor || course?.instructor || '';
-      return normalizeArabic(courseDoctor) === targetName;
-    });
-
-    return {
-      isPublished: true,
-      publishedAt: parsed.publishedAt || null,
-      courses: doctorCourses,
-    };
-  } catch {
-    return { isPublished: false, publishedAt: null, courses: [] };
-  }
-};
-
-// تحويل الوقت النصي (HH:MM) إلى دقائق للمقارنة الدقيقة
 const timeToMinutes = (timeStr) => {
   if (!timeStr || !timeStr.includes(':')) return null;
   const [h, m] = timeStr.split(':').map(Number);
@@ -139,7 +56,6 @@ const timeToMinutes = (timeStr) => {
   return h * 60 + m;
 };
 
-// تحويل الدقائق إلى صيغة (HH:MM)
 const minutesToTime = (totalMinutes) => {
   const clamped = Math.max(WORK_START_MINUTES, Math.min(WORK_END_MINUTES, totalMinutes));
   const h = Math.floor(clamped / 60);
@@ -158,7 +74,6 @@ const formatTime12h = (time24) => {
 
 const formatMinutes12h = (mins) => formatTime12h(minutesToTime(mins));
 
-// تحويل وقت المحاضرة في الجدول (مثل "12:00 - 01:30") إلى دقائق بنظام 24 ساعة
 const parseLectureEndpointToMinutes = (timePart) => {
   if (!timePart) return null;
   const cleaned = timePart.trim().toUpperCase();
@@ -173,7 +88,6 @@ const parseLectureEndpointToMinutes = (timePart) => {
   if (isPM && h < 12) h += 12;
   else if (isAM && h === 12) h = 0;
   else if (!isPM && !isAM && h >= 1 && h <= 7) {
-    // في الجدول الجامعي الساعات 1 إلى 7 بدون ص/م تعني فترة الظهيرة (PM)
     h += 12;
   }
 
@@ -189,7 +103,6 @@ const parseLectureTimeRange = (rangeStr) => {
   return { start, end };
 };
 
-// استخراج مفاتيح الأيام من نص أيام الشعبة (مثل "ح ث خ" أو "ن ر")
 const getSectionDayKeys = (daysStr) => {
   if (!daysStr) return [];
   const keys = new Set();
@@ -209,8 +122,24 @@ const getSectionDayKeys = (daysStr) => {
   return Array.from(keys);
 };
 
-// جلب محاضرات الدكتور ليوم محدد مرتبة زمنياً
-const getLecturesForDay = (dayKey, sections) => {
+const getLecturesForDay = (dayKey, sections, backendLecturesByDay = null) => {
+  if (backendLecturesByDay && Array.isArray(backendLecturesByDay[dayKey])) {
+    return backendLecturesByDay[dayKey]
+      .map((lec) => {
+        const range = parseLectureTimeRange(lec.time);
+        return range
+          ? {
+              courseName: lec.label || 'محاضرة',
+              sectionNum: '',
+              startMins: range.start,
+              endMins: range.end,
+            }
+          : null;
+      })
+      .filter(Boolean)
+      .sort((a, b) => a.startMins - b.startMins);
+  }
+
   return (sections || [])
     .filter((sec) => getSectionDayKeys(sec.days).includes(dayKey))
     .map((sec) => {
@@ -221,9 +150,8 @@ const getLecturesForDay = (dayKey, sections) => {
     .sort((a, b) => a.startMins - b.startMins);
 };
 
-// إيجاد أول فترة فراغ (ساعة واحدة) في اليوم لا تتعارض مع المحاضرات ولا مع الفترات المضافة مسبقاً
-const findFirstAvailableSlot = (dayKey, existingSlots, sections) => {
-  const dayLectures = getLecturesForDay(dayKey, sections);
+const findFirstAvailableSlot = (dayKey, existingSlots, sections, backendLecturesByDay = null) => {
+  const dayLectures = getLecturesForDay(dayKey, sections, backendLecturesByDay);
   const busyIntervals = [
     ...dayLectures.map((l) => ({ start: l.startMins, end: l.endMins })),
     ...existingSlots
@@ -231,20 +159,16 @@ const findFirstAvailableSlot = (dayKey, existingSlots, sections) => {
       .filter((r) => r.start !== null && r.end !== null),
   ];
 
-  // البحث عن فترة 60 دقيقة متاحة بين 08:00 ص و 04:00 م
   for (let start = WORK_START_MINUTES; start <= WORK_END_MINUTES - 60; start += 30) {
     const end = start + 60;
-    const overlaps = busyIntervals.some((b) => start < b.end && b.start < end);
-    if (!overlaps) {
+    if (!busyIntervals.some((b) => start < b.end && b.start < end)) {
       return { from: minutesToTime(start), to: minutesToTime(end) };
     }
   }
 
-  // في حال عدم توفر ساعة كاملة، البحث عن فترة 30 دقيقة
   for (let start = WORK_START_MINUTES; start <= WORK_END_MINUTES - 30; start += 30) {
     const end = start + 30;
-    const overlaps = busyIntervals.some((b) => start < b.end && b.start < end);
-    if (!overlaps) {
+    if (!busyIntervals.some((b) => start < b.end && b.start < end)) {
       return { from: minutesToTime(start), to: minutesToTime(end) };
     }
   }
@@ -274,8 +198,23 @@ const buildOfficeHoursSummary = (schedule) => {
     .join(' | ');
 };
 
-// فحص صحة جميع الفترات والأيام والتحقق من عدم وجود محاضرات بنفس الوقت
-const validateOfficeSchedule = (schedule, sections) => {
+const formatOfficeHoursFromApi = (list) => {
+  if (!Array.isArray(list) || list.length === 0) {
+    return 'لا توجد ساعات مكتبية محددة حالياً';
+  }
+  const grouped = new Map();
+  for (const item of list) {
+    const day = item.day || '';
+    const arr = grouped.get(day) || [];
+    arr.push(item.time);
+    grouped.set(day, arr);
+  }
+  return Array.from(grouped.entries())
+    .map(([day, times]) => `${day} (${times.join(' ، ')})`)
+    .join(' | ');
+};
+
+const validateOfficeSchedule = (schedule, sections, backendLecturesByDay = null) => {
   const invalidSlotIds = new Set();
 
   for (const day of DAYS_LIST) {
@@ -290,7 +229,7 @@ const validateOfficeSchedule = (schedule, sections) => {
       };
     }
 
-    const dayLectures = getLecturesForDay(day.key, sections);
+    const dayLectures = getLecturesForDay(day.key, sections, backendLecturesByDay);
 
     for (let i = 0; i < dayData.slots.length; i++) {
       const slot = dayData.slots[i];
@@ -311,7 +250,7 @@ const validateOfficeSchedule = (schedule, sections) => {
         invalidSlotIds.add(slot.id);
         return {
           isValid: false,
-          errorMessage: `⚠️ خطأ في يوم ${day.label} (${slotTitle}): وقت النهاية (${formatTime12h(slot.to)}) يجب أن يكون بعد وقت البداية (${formatTime12h(slot.from)}).`,
+          errorMessage: `⚠️ خطأ في يوم ${day.label} (${slotTitle}): وقت النهاية يجب أن يكون بعد وقت البداية.`,
           invalidSlotIds,
         };
       }
@@ -320,31 +259,27 @@ const validateOfficeSchedule = (schedule, sections) => {
         invalidSlotIds.add(slot.id);
         return {
           isValid: false,
-          errorMessage: `⚠️ خطأ في يوم ${day.label} (${slotTitle}): الساعات المكتبية يجب أن تكون ضمن أوقات الدوام الجامعي (08:00 ص - 04:00 م).`,
+          errorMessage: `⚠️ الساعات المكتبية يجب أن تكون ضمن أوقات الدوام الجامعي (08:00 ص - 04:00 م).`,
           invalidSlotIds,
         };
       }
 
-      // 1. فحص التعارض مع محاضرات الدكتور في نفس اليوم
       const conflictingLecture = dayLectures.find(
         (lec) => startMins < lec.endMins && lec.startMins < endMins
       );
-
       if (conflictingLecture) {
         invalidSlotIds.add(slot.id);
         return {
           isValid: false,
-          errorMessage: `⚠️ تعارض مع محاضرة! لديك محاضرة (${conflictingLecture.courseName} - شعبة ${conflictingLecture.sectionNum}) يوم ${day.label} من ${formatMinutes12h(conflictingLecture.startMins)} إلى ${formatMinutes12h(conflictingLecture.endMins)}.`,
+          errorMessage: `⚠️ تعارض مع محاضرة (${conflictingLecture.courseName}) يوم ${day.label}.`,
           invalidSlotIds,
         };
       }
 
-      // 2. فحص التداخل مع الفترات المكتبية الأخرى في نفس اليوم
       for (let j = i + 1; j < dayData.slots.length; j++) {
         const other = dayData.slots[j];
         const otherStart = timeToMinutes(other.from);
         const otherEnd = timeToMinutes(other.to);
-
         if (
           otherStart !== null &&
           otherEnd !== null &&
@@ -355,7 +290,7 @@ const validateOfficeSchedule = (schedule, sections) => {
           invalidSlotIds.add(other.id);
           return {
             isValid: false,
-            errorMessage: `⚠️ يوجد تداخل زمني بين الفترات المكتبية في يوم ${day.label}. يرجى تعديل الأوقات لتكون غير متقاطعة.`,
+            errorMessage: `⚠️ يوجد تداخل زمني بين الفترات المكتبية في يوم ${day.label}.`,
             invalidSlotIds,
           };
         }
@@ -366,182 +301,192 @@ const validateOfficeSchedule = (schedule, sections) => {
   return { isValid: true, errorMessage: '', invalidSlotIds };
 };
 
+function mapOfficeHoursApiToSchedule(daysPayload) {
+  const nextSchedule = createEmptyOfficeSchedule();
+  const lecturesByDay = {
+    sunday: [],
+    monday: [],
+    tuesday: [],
+    wednesday: [],
+    thursday: [],
+  };
+
+  if (!Array.isArray(daysPayload)) {
+    return { schedule: nextSchedule, lecturesByDay };
+  }
+
+  for (const d of daysPayload) {
+    const dayMeta = DAYS_LIST.find((item) => item.dayOfWeek === d.dayOfWeek);
+    if (!dayMeta) continue;
+
+    const periods = Array.isArray(d.periods) ? d.periods : [];
+    nextSchedule[dayMeta.key] = {
+      enabled: Boolean(d.available) && periods.length > 0,
+      slots: periods.map((p, idx) => ({
+        id: `${dayMeta.key}-${idx}-${p.start}-${p.end}`,
+        from: p.start,
+        to: p.end,
+      })),
+    };
+    lecturesByDay[dayMeta.key] = Array.isArray(d.lectures) ? d.lectures : [];
+  }
+
+  return { schedule: nextSchedule, lecturesByDay };
+}
+
+function scheduleToPeriodsPayload(schedule) {
+  const periods = [];
+  for (const day of DAYS_LIST) {
+    const dayData = schedule[day.key];
+    if (!dayData?.enabled) continue;
+    for (const slot of dayData.slots || []) {
+      if (slot.from && slot.to) {
+        periods.push({
+          dayOfWeek: day.dayOfWeek,
+          start: slot.from,
+          end: slot.to,
+        });
+      }
+    }
+  }
+  return periods;
+}
+
 export default function DoctorSchedule() {
+  const [doctorInfo, setDoctorInfo] = useState(null);
+  const [currentSemester, setCurrentSemester] = useState(null);
+  const [currentStats, setCurrentStats] = useState({
+    teachingHours: 0,
+    sectionsCount: 0,
+    studentsCount: 0,
+  });
+  const [currentSections, setCurrentSections] = useState([]);
+  const [nextSemesterData, setNextSemesterData] = useState(null);
+
+  const [officeHoursSummary, setOfficeHoursSummary] = useState(
+    'لا توجد ساعات مكتبية محددة حالياً'
+  );
+  const [officeSchedule, setOfficeSchedule] = useState(createEmptyOfficeSchedule);
+  const [backendLecturesByDay, setBackendLecturesByDay] = useState(null);
+
+  const [isLoading, setIsLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
+  const [feedbackMsg, setFeedbackMsg] = useState('');
+
+  // نافذة كشف الطلبة
   const [selectedSection, setSelectedSection] = useState(null);
+  const [rosterData, setRosterData] = useState(null);
+  const [isRosterLoading, setIsRosterLoading] = useState(false);
+  const [rosterError, setRosterError] = useState('');
+
+  // نافذة الساعات المكتبية
   const [isOfficeModalOpen, setIsOfficeModalOpen] = useState(false);
+  const [isOfficeLoading, setIsOfficeLoading] = useState(false);
+  const [isSavingOffice, setIsSavingOffice] = useState(false);
   const [officeError, setOfficeError] = useState('');
 
-  const [doctorName, setDoctorName] = useState(getCurrentDoctorName);
-  const [nextSemesterCatalog, setNextSemesterCatalog] = useState(() =>
-    readNextSemesterCatalog(getCurrentDoctorName())
-  );
-
-  // بيانات الجدول التدريسي المعتمد للدكتور في الفصل الحالي
-  const currentSections = [
-    {
-      sectionId: 'SEC-101',
-      courseCode: '0612214',
-      courseName: 'البرمجة الشيئية (1)',
-      sectionNum: 1,
-      hours: 3,
-      days: 'ح ث خ',
-      time: '09:00 - 10:00',
-      room: 'قاعة IT-203',
-      enrolledCount: 38,
-      capacity: 40,
-      students: [
-        { id: '12022050101', name: 'أصيل أحمد الهباهبة', major: 'علم الحاسوب' },
-        { id: '12022050114', name: 'زينة محمود التميمي', major: 'علم الحاسوب' },
-        { id: '12023050209', name: 'سارة خالد المجالي', major: 'هندسة البرمجيات' },
-        { id: '12023050312', name: 'عمر سامي الخطيب', major: 'الأمن السيبراني' },
-      ],
-    },
-    {
-      sectionId: 'SEC-102',
-      courseCode: '0612214',
-      courseName: 'البرمجة الشيئية (1)',
-      sectionNum: 2,
-      hours: 3,
-      days: 'ح ث خ',
-      time: '10:00 - 11:00',
-      room: 'قاعة IT-205',
-      enrolledCount: 35,
-      capacity: 40,
-      students: [
-        { id: '12024050405', name: 'رنيم طارق الكركي', major: 'الذكاء الاصطناعي' },
-        { id: '12023050299', name: 'بشار وليد النعيمات', major: 'هندسة البرمجيات' },
-      ],
-    },
-    {
-      sectionId: 'SEC-201',
-      courseCode: '0613341',
-      courseName: 'برمجة الإنترنت',
-      sectionNum: 1,
-      hours: 3,
-      days: 'ن ر',
-      time: '10:00 - 11:30',
-      room: 'مختبر IT-104',
-      enrolledCount: 28,
-      capacity: 30,
-      students: [
-        { id: '12022050101', name: 'أصيل أحمد الهباهبة', major: 'علم الحاسوب' },
-        { id: '12022050188', name: 'حمزة إبراهيم الجازي', major: 'علم الحاسوب' },
-      ],
-    },
-    {
-      sectionId: 'SEC-301',
-      courseCode: '0612222',
-      courseName: 'تراكيب البيانات',
-      sectionNum: 1,
-      hours: 3,
-      days: 'ن ر',
-      time: '12:00 - 01:30',
-      room: 'قاعة IT-301',
-      enrolledCount: 32,
-      capacity: 40,
-      students: [
-        { id: '12023050312', name: 'عمر سامي الخطيب', major: 'الأمن السيبراني' },
-        { id: '12024050405', name: 'رنيم طارق الكركي', major: 'الذكاء الاصطناعي' },
-      ],
-    },
-  ];
-
-  const [officeSchedule, setOfficeSchedule] = useState(() => {
+  const fetchSchedule = useCallback(async () => {
+    setIsLoading(true);
+    setLoadError('');
     try {
-      const saved = JSON.parse(localStorage.getItem('masar_doctor_submission') || '{}');
-      return saved.officeSchedule || DEFAULT_OFFICE_SCHEDULE;
-    } catch {
-      return DEFAULT_OFFICE_SCHEDULE;
+      const { data } = await api.get('/instructor/schedule');
+      setDoctorInfo(data?.instructor || null);
+      setCurrentSemester(data?.current?.semester || null);
+      setCurrentStats(
+        data?.current?.stats || { teachingHours: 0, sectionsCount: 0, studentsCount: 0 }
+      );
+      setCurrentSections(
+        Array.isArray(data?.current?.sections) ? data.current.sections : []
+      );
+      setNextSemesterData(data?.next || null);
+      setOfficeHoursSummary(formatOfficeHoursFromApi(data?.officeHours));
+    } catch (err) {
+      setLoadError(getApiErrorMessage(err, 'تعذّر تحميل الجدول التدريسي.'));
+    } finally {
+      setIsLoading(false);
     }
-  });
-
-  const [officeHours, setOfficeHours] = useState(() => {
-    try {
-      const saved = JSON.parse(localStorage.getItem('masar_doctor_submission') || '{}');
-      return saved.officeHours || 'الأحد والثلاثاء (11:00 ص - 01:00 م)';
-    } catch {
-      return 'الأحد والثلاثاء (11:00 ص - 01:00 م)';
-    }
-  });
-
-  // جلب الساعات المكتبية + جريدة الفصل القادم ومزامنتها إذا نُشرت من تبويب الأدمن
-  useEffect(() => {
-    const syncStoredData = () => {
-      const currentName = getCurrentDoctorName();
-      setDoctorName(currentName);
-      setNextSemesterCatalog(readNextSemesterCatalog(currentName));
-
-      try {
-        const saved = localStorage.getItem('masar_doctor_submission');
-        if (saved) {
-          const parsed = JSON.parse(saved);
-          if (parsed.officeHours) {
-            setOfficeHours(parsed.officeHours);
-          }
-          if (parsed.officeSchedule) {
-            setOfficeSchedule(parsed.officeSchedule);
-          }
-        }
-      } catch {
-        // تجاهل أي خطأ في قراءة التخزين المحلي
-      }
-    };
-
-    syncStoredData();
-
-    const handleStorageChange = (event) => {
-      if (
-        event.key === CATALOG_STORAGE_KEY ||
-        event.key === 'masar_doctor_submission' ||
-        event.key === null
-      ) {
-        syncStoredData();
-      }
-    };
-
-    window.addEventListener('storage', handleStorageChange);
-    return () => window.removeEventListener('storage', handleStorageChange);
   }, []);
 
-  // فحص فوري لإبراز أي فترة مخالفة أو متعارضة مع المحاضرات أثناء التعديل (للفصل الحالي فقط)
-  const validationState = validateOfficeSchedule(officeSchedule, currentSections);
+  useEffect(() => {
+    fetchSchedule();
+  }, [fetchSchedule]);
 
-  // تفعيل أو تعطيل اليوم في الساعات المكتبية
+  const handleOpenRoster = async (sec) => {
+    setSelectedSection(sec);
+    setRosterData(null);
+    setRosterError('');
+    setIsRosterLoading(true);
+
+    try {
+      const { data } = await api.get(`/instructor/sections/${sec.sectionId}/students`);
+      setRosterData(data);
+    } catch (err) {
+      setRosterError(getApiErrorMessage(err, 'تعذّر تحميل كشف الطلبة.'));
+    } finally {
+      setIsRosterLoading(false);
+    }
+  };
+
+  const handleOpenOfficeModal = async () => {
+    setOfficeError('');
+    setIsOfficeModalOpen(true);
+    setIsOfficeLoading(true);
+
+    try {
+      const { data } = await api.get('/instructor/office-hours');
+      const mapped = mapOfficeHoursApiToSchedule(data?.days);
+      setOfficeSchedule(mapped.schedule);
+      setBackendLecturesByDay(mapped.lecturesByDay);
+    } catch (err) {
+      setOfficeError(getApiErrorMessage(err, 'تعذّر تحميل الساعات المكتبية.'));
+    } finally {
+      setIsOfficeLoading(false);
+    }
+  };
+
+  const validationState = useMemo(
+    () => validateOfficeSchedule(officeSchedule, currentSections, backendLecturesByDay),
+    [officeSchedule, currentSections, backendLecturesByDay]
+  );
+
   const handleToggleDay = (dayKey) => {
     setOfficeError('');
     setOfficeSchedule((prev) => {
-      const currentDay = prev[dayKey];
+      const currentDay = prev[dayKey] || { enabled: false, slots: [] };
       const nextEnabled = !currentDay.enabled;
       let nextSlots = currentDay.slots;
 
       if (nextEnabled && currentDay.slots.length === 0) {
-        const freeSlot = findFirstAvailableSlot(dayKey, [], currentSections) || {
-          from: '13:30',
-          to: '14:30',
-        };
+        const freeSlot =
+          findFirstAvailableSlot(dayKey, [], currentSections, backendLecturesByDay) || {
+            from: '13:30',
+            to: '14:30',
+          };
         nextSlots = [{ id: `${dayKey}-${Date.now()}`, ...freeSlot }];
       }
 
       return {
         ...prev,
-        [dayKey]: {
-          enabled: nextEnabled,
-          slots: nextSlots,
-        },
+        [dayKey]: { enabled: nextEnabled, slots: nextSlots },
       };
     });
   };
 
-  // إضافة فترة زمنية جديدة في أول وقت فراغ لا يتعارض مع المحاضرات
   const handleAddSlot = (dayKey) => {
     setOfficeError('');
     const currentDay = officeSchedule[dayKey];
-    if (!currentDay || !currentDay.enabled) return;
+    if (!currentDay?.enabled) return;
 
-    const freeSlot = findFirstAvailableSlot(dayKey, currentDay.slots, currentSections);
+    const freeSlot = findFirstAvailableSlot(
+      dayKey,
+      currentDay.slots,
+      currentSections,
+      backendLecturesByDay
+    );
     if (!freeSlot) {
+      const label = DAYS_LIST.find((d) => d.key === dayKey)?.label || '';
       setOfficeError(
-        `⚠️ لا توجد أوقات فراغ متبقية يوم ${DAYS_LIST.find((d) => d.key === dayKey)?.label} خارج أوقات المحاضرات والفترات المضافة.`
+        `⚠️ لا توجد أوقات فراغ متبقية يوم ${label} خارج أوقات المحاضرات والفترات المضافة.`
       );
       return;
     }
@@ -550,18 +495,11 @@ export default function DoctorSchedule() {
       ...prev,
       [dayKey]: {
         ...prev[dayKey],
-        slots: [
-          ...prev[dayKey].slots,
-          {
-            id: `${dayKey}-${Date.now()}`,
-            ...freeSlot,
-          },
-        ],
+        slots: [...prev[dayKey].slots, { id: `${dayKey}-${Date.now()}`, ...freeSlot }],
       },
     }));
   };
 
-  // تعديل وقت البداية أو النهاية مع ضبط تلقائي إذا تخطى وقت البداية وقت النهاية
   const handleTimeChange = (dayKey, slotId, field, value) => {
     setOfficeError('');
     setOfficeSchedule((prev) => ({
@@ -570,11 +508,9 @@ export default function DoctorSchedule() {
         ...prev[dayKey],
         slots: prev[dayKey].slots.map((slot) => {
           if (slot.id !== slotId) return slot;
-
-          const updatedSlot = { ...slot, [field]: value };
-          const startMins = timeToMinutes(updatedSlot.from);
-          const endMins = timeToMinutes(updatedSlot.to);
-
+          const updated = { ...slot, [field]: value };
+          const startMins = timeToMinutes(updated.from);
+          const endMins = timeToMinutes(updated.to);
           if (
             field === 'from' &&
             startMins !== null &&
@@ -582,16 +518,14 @@ export default function DoctorSchedule() {
             startMins >= endMins &&
             startMins < WORK_END_MINUTES
           ) {
-            updatedSlot.to = minutesToTime(Math.min(startMins + 60, WORK_END_MINUTES));
+            updated.to = minutesToTime(Math.min(startMins + 60, WORK_END_MINUTES));
           }
-
-          return updatedSlot;
+          return updated;
         }),
       },
     }));
   };
 
-  // حذف فترة زمنية من اليوم
   const handleDeleteSlot = (dayKey, slotId) => {
     setOfficeError('');
     setOfficeSchedule((prev) => ({
@@ -603,324 +537,351 @@ export default function DoctorSchedule() {
     }));
   };
 
-  // حفظ الساعات المكتبية بعد التأكد من عدم وجود أخطاء أو تعارض مع المحاضرات
-  const handleSaveOfficeHours = () => {
-    const check = validateOfficeSchedule(officeSchedule, currentSections);
+  const handleSaveOfficeHours = async () => {
+    if (isSavingOffice) return;
+    const check = validateOfficeSchedule(officeSchedule, currentSections, backendLecturesByDay);
     if (!check.isValid) {
       setOfficeError(check.errorMessage);
       return;
     }
 
-    const summaryText = buildOfficeHoursSummary(officeSchedule);
-    setOfficeHours(summaryText);
+    setIsSavingOffice(true);
     setOfficeError('');
-
     try {
-      const prevSub = JSON.parse(localStorage.getItem('masar_doctor_submission') || '{}');
-      localStorage.setItem(
-        'masar_doctor_submission',
-        JSON.stringify({
-          ...prevSub,
-          doctorProfile: {
-            name: doctorName,
-            ...(prevSub.doctorProfile || {}),
-          },
-          officeHours: summaryText,
-          officeSchedule,
-        })
-      );
-    } catch {
-      // تجاهل أي خطأ في الكتابة للتخزين المحلي
+      const periods = scheduleToPeriodsPayload(officeSchedule);
+      const { data } = await api.put('/instructor/office-hours', { periods });
+      setOfficeHoursSummary(buildOfficeHoursSummary(officeSchedule));
+      setFeedbackMsg(data?.message || 'تم حفظ الساعات المكتبية بنجاح.');
+      setIsOfficeModalOpen(false);
+      await fetchSchedule();
+    } catch (err) {
+      setOfficeError(getApiErrorMessage(err, 'تعذّر حفظ الساعات المكتبية.'));
+    } finally {
+      setIsSavingOffice(false);
     }
-
-    setIsOfficeModalOpen(false);
   };
 
-  // إحصائيات سريعة للفصل الحالي
-  const totalTeachingHours = currentSections.reduce((sum, s) => sum + s.hours, 0);
-  const totalStudentsCount = currentSections.reduce((sum, s) => sum + s.enrolledCount, 0);
-
-  // إحصائيات جدول الفصل القادم (من الجريدة المنشورة)
-  const nextCourses = nextSemesterCatalog.courses;
-  const nextLabsCount = nextCourses.filter(isCatalogCourseLab).length;
-  const nextLecturesCount = nextCourses.length - nextLabsCount;
+  const nextCourses = Array.isArray(nextSemesterData?.sections)
+    ? nextSemesterData.sections
+    : [];
 
   return (
-    <div className="dashboard-layout">
+    <div className="dashboard-layout" dir="rtl">
       <Sidebar userRole="doctor" />
 
-      <main className="main-content-area">
+      <main className="main-content-area" dir="rtl">
         <div className="doctor-schedule-page">
-
           {/* الترويسة */}
           <div className="admin-header-row">
             <div>
               <h1 className="admin-page-title">📅 الجدول التدريسي للفصل الحالي</h1>
               <p className="admin-page-subtitle">
-                {doctorName} • قسم علم الحاسوب • الفصل الدراسي الأول 2026/2027
+                {doctorInfo?.name || 'عضو هيئة التدريس'}
+                {doctorInfo?.department ? ` • ${doctorInfo.department}` : ''}
+                {currentSemester?.label ? ` • ${currentSemester.label}` : ''}
               </p>
             </div>
 
-            <button className="btn-print-schedule" onClick={() => window.print()}>
+            <button
+              type="button"
+              className="btn-print-schedule"
+              onClick={() => window.print()}
+              disabled={isLoading}
+            >
               🖨️ طباعة الجدول
             </button>
           </div>
 
-          {/* شريط الإحصائيات السريعة */}
-          <div className="doc-schedule-stats-grid">
-            <div className="doc-stat-box">
-              <span className="stat-emoji">⏱️</span>
-              <div>
-                <small>العبء التدريسي الحالي</small>
-                <strong>{totalTeachingHours} ساعة معتمدة</strong>
-              </div>
+          {feedbackMsg && (
+            <div className="doctor-save-banner" role="status">
+              ✅ {feedbackMsg}
             </div>
+          )}
 
-            <div className="doc-stat-box">
-              <span className="stat-emoji">📚</span>
-              <div>
-                <small>عدد الشعب المسندة</small>
-                <strong>{currentSections.length} شعب دراسية</strong>
-              </div>
+          {isLoading ? (
+            <div className="admin-card" aria-busy="true">
+              <p>جاري تحميل الجدول التدريسي...</p>
             </div>
-
-            <div className="doc-stat-box">
-              <span className="stat-emoji">🎓</span>
-              <div>
-                <small>إجمالي الطلبة المسجلين</small>
-                <strong>{totalStudentsCount} طالب وطالبة</strong>
-              </div>
+          ) : loadError ? (
+            <div className="admin-card" role="alert" style={{ textAlign: 'center', padding: '28px 20px' }}>
+              <p style={{ color: '#b91c1c', fontWeight: 700, marginBottom: '14px' }}>
+                {loadError}
+              </p>
+              <button type="button" className="btn-print-schedule" onClick={fetchSchedule}>
+                إعادة المحاولة
+              </button>
             </div>
-
-            <div
-              className="doc-stat-box office-hours-card is-clickable"
-              onClick={() => {
-                setOfficeError('');
-                setIsOfficeModalOpen(true);
-              }}
-              role="button"
-              tabIndex={0}
-              title="انقر لتعديل الساعات المكتبية"
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' || e.key === ' ') {
-                  e.preventDefault();
-                  setOfficeError('');
-                  setIsOfficeModalOpen(true);
-                }
-              }}
-            >
-              <span className="stat-emoji">🚪</span>
-              <div>
-                <small>الساعات المكتبية المعلنة ✏️</small>
-                <strong>{officeHours}</strong>
-              </div>
-            </div>
-          </div>
-
-          {/* جدول الشعب التدريسية المعتمد للفصل الحالي */}
-          <div className="admin-card">
-            <div className="table-responsive-wrapper">
-              <table className="doc-sections-table">
-                <thead>
-                  <tr>
-                    <th>رمز المادة</th>
-                    <th>اسم المادة</th>
-                    <th>الشعبة</th>
-                    <th>الساعات</th>
-                    <th>الأيام</th>
-                    <th>الوقت</th>
-                    <th>القاعة / المختبر</th>
-                    <th>المسجلون</th>
-                    <th>كشف الطلبة</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {currentSections.map((sec) => (
-                    <tr key={sec.sectionId}>
-                      <td className="code-mono">{sec.courseCode}</td>
-                      <td><strong>{sec.courseName}</strong></td>
-                      <td>شعبة {sec.sectionNum}</td>
-                      <td>{sec.hours}</td>
-                      <td><span className="days-pill">{sec.days}</span></td>
-                      <td dir="ltr">{sec.time}</td>
-                      <td>{sec.room}</td>
-                      <td>
-                        <span className="enrolled-badge">
-                          {sec.enrolledCount} / {sec.capacity}
-                        </span>
-                      </td>
-                      <td>
-                        <button
-                          className="btn-view-roster"
-                          onClick={() => setSelectedSection(sec)}
-                        >
-                          👥 عرض الكشف
-                        </button>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </div>
-
-          {/* قسم جدول الفصل القادم (مربوط بحالة نشر الجريدة الدراسية) */}
-          <section className="admin-card next-semester-card">
-            <div className="next-sem-header">
-              <div>
-                <div className="next-sem-title-row">
-                  <h2>🗓️ جدولك للفصل القادم</h2>
-                  <span
-                    className={`next-sem-status-badge ${
-                      nextSemesterCatalog.isPublished ? 'published' : 'pending'
-                    }`}
-                  >
-                    {nextSemesterCatalog.isPublished
-                      ? '🟢 من الجريدة المنشورة'
-                      : '🟡 بانتظار نشر الجريدة'}
-                  </span>
+          ) : (
+            <>
+              {/* شريط الإحصائيات السريعة */}
+              <div className="doc-schedule-stats-grid">
+                <div className="doc-stat-box">
+                  <span className="stat-emoji">⏱️</span>
+                  <div>
+                    <small>العبء التدريسي الحالي</small>
+                    <strong>{currentStats.teachingHours} ساعة معتمدة</strong>
+                  </div>
                 </div>
-                <p className="next-sem-subtitle">
-                  {NEXT_SEMESTER_LABEL}
-                  {nextSemesterCatalog.isPublished && nextSemesterCatalog.publishedAt
-                    ? ` • آخر نشر: ${nextSemesterCatalog.publishedAt}`
-                    : ' • تظهر المواد هنا تلقائياً فور اعتماد ونشر الجريدة من إدارة الكلية'}
-                </p>
-              </div>
 
-              {nextSemesterCatalog.isPublished && nextCourses.length > 0 && (
-                <div className="next-sem-summary-pills">
-                  <span className="next-summary-pill total">
-                    الإجمالي: {nextCourses.length}
-                  </span>
-                  <span className="next-summary-pill lecture">
-                    محاضرات: {nextLecturesCount}
-                  </span>
-                  <span className="next-summary-pill lab">
-                    مختبر: {nextLabsCount}
-                  </span>
+                <div className="doc-stat-box">
+                  <span className="stat-emoji">📚</span>
+                  <div>
+                    <small>عدد الشعب المسندة</small>
+                    <strong>{currentStats.sectionsCount} شعب دراسية</strong>
+                  </div>
                 </div>
-              )}
-            </div>
 
-            {!nextSemesterCatalog.isPublished ? (
-              <div className="next-sem-empty-box is-waiting">
-                <span className="next-sem-empty-icon">⏳</span>
-                <div>
-                  <strong>لم يتم نشر جريدة الفصل القادم بعد</strong>
-                  <p>
-                    بمجرد أن تعتمد إدارة الكلية الجريدة الدراسية وتنشرها، ستظهر جميع المواد
-                    والمختبرات المسندة لك هنا بشكل تلقائي.
-                  </p>
+                <div className="doc-stat-box">
+                  <span className="stat-emoji">🎓</span>
+                  <div>
+                    <small>إجمالي الطلبة المسجلين</small>
+                    <strong>{currentStats.studentsCount} طالب وطالبة</strong>
+                  </div>
+                </div>
+
+                <div
+                  className="doc-stat-box office-hours-card is-clickable"
+                  onClick={handleOpenOfficeModal}
+                  role="button"
+                  tabIndex={0}
+                  title="انقر لتعديل الساعات المكتبية"
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      handleOpenOfficeModal();
+                    }
+                  }}
+                >
+                  <span className="stat-emoji">🚪</span>
+                  <div>
+                    <small>الساعات المكتبية المعلنة ✏️</small>
+                    <strong>{officeHoursSummary}</strong>
+                  </div>
                 </div>
               </div>
-            ) : nextCourses.length === 0 ? (
-              <div className="next-sem-empty-box">
-                <span className="next-sem-empty-icon">📭</span>
-                <div>
-                  <strong>لا توجد مواد مسندة لك في الجريدة المنشورة حالياً</strong>
-                  <p>
-                    تم نشر جريدة الفصل القادم، ولكن لم تُدرج أي محاضرات أو مختبرات باسم ({doctorName})
-                    حتى الآن.
-                  </p>
-                </div>
-              </div>
-            ) : (
-              <>
+
+              {/* جدول الشعب التدريسية للفصل الحالي */}
+              <div className="admin-card">
                 <div className="table-responsive-wrapper">
-                  <table className="doc-sections-table next-sem-table">
+                  <table className="doc-sections-table">
                     <thead>
                       <tr>
+                        <th>رمز المادة</th>
                         <th>اسم المادة</th>
-                        <th>النوع</th>
+                        <th>الشعبة</th>
+                        <th>الساعات</th>
                         <th>الأيام</th>
                         <th>الوقت</th>
                         <th>القاعة / المختبر</th>
+                        <th>المسجلون</th>
+                        <th>كشف الطلبة</th>
                       </tr>
                     </thead>
                     <tbody>
-                      {nextCourses.map((course, idx) => {
-                        const labFlag = isCatalogCourseLab(course);
-                        const courseName = course.name || course.courseName || '—';
-                        return (
-                          <tr key={course.id ?? `${courseName}-${idx}`}>
-                            <td><strong>{courseName}</strong></td>
+                      {currentSections.length === 0 ? (
+                        <tr>
+                          <td colSpan={9} style={{ textAlign: 'center', padding: '20px' }}>
+                            لا توجد شعب مسندة لك في الفصل الحالي.
+                          </td>
+                        </tr>
+                      ) : (
+                        currentSections.map((sec) => (
+                          <tr key={sec.sectionId}>
+                            <td className="code-mono">{sec.code}</td>
                             <td>
-                              <span
-                                className={`next-type-pill ${labFlag ? 'lab' : 'lecture'}`}
+                              <strong>{sec.name}</strong>
+                            </td>
+                            <td>{sec.section}</td>
+                            <td>{sec.hours}</td>
+                            <td>
+                              <span className="days-pill">{sec.days}</span>
+                            </td>
+                            <td dir="ltr">{sec.time}</td>
+                            <td>{sec.room}</td>
+                            <td>
+                              <span className="enrolled-badge">
+                                {sec.registered} / {sec.capacity}
+                              </span>
+                            </td>
+                            <td>
+                              <button
+                                type="button"
+                                className="btn-view-roster"
+                                onClick={() => handleOpenRoster(sec)}
                               >
-                                {labFlag ? 'مختبر' : 'محاضرة'}
-                              </span>
-                            </td>
-                            <td>
-                              <span className="days-pill">
-                                {formatCatalogDaysLabel(course.days)}
-                              </span>
-                            </td>
-                            <td>
-                              <span className="next-time-tag" dir="ltr">
-                                {course.time || '—'}
-                              </span>
-                            </td>
-                            <td>
-                              <span className="next-room-tag">
-                                {course.room || '—'}
-                              </span>
+                                👥 عرض الكشف
+                              </button>
                             </td>
                           </tr>
-                        );
-                      })}
+                        ))
+                      )}
                     </tbody>
                   </table>
                 </div>
+              </div>
 
-                <p className="next-sem-note">
-                  ملاحظة: هذه المواعيد مخصّصة للفصل القادم فقط، ولا تؤثر على ساعاتك المكتبية
-                  أو جدولك التدريسي للفصل الحالي.
-                </p>
-              </>
-            )}
-          </section>
+              {/* جدول الفصل القادم */}
+              <section className="admin-card next-semester-card">
+                <div className="next-sem-header">
+                  <div>
+                    <div className="next-sem-title-row">
+                      <h2>🗓️ جدولك للفصل القادم</h2>
+                      <span
+                        className={`next-sem-status-badge ${
+                          nextSemesterData ? 'published' : 'pending'
+                        }`}
+                      >
+                        {nextSemesterData ? '🟢 من الجريدة المنشورة' : '🟡 بانتظار نشر الجريدة'}
+                      </span>
+                    </div>
+                    <p className="next-sem-subtitle">
+                      {nextSemesterData?.semester?.label || 'الفصل الدراسي القادم'}
+                    </p>
+                  </div>
 
-          {/* نافذة منبثقة لعرض تفاصيل الشعبة وكشف الطلبة */}
+                  {nextSemesterData && nextCourses.length > 0 && (
+                    <div className="next-sem-summary-pills">
+                      <span className="next-summary-pill total">
+                        الشعب: {nextSemesterData.stats?.sectionsCount ?? nextCourses.length}
+                      </span>
+                      <span className="next-summary-pill lecture">
+                        الساعات: {nextSemesterData.stats?.teachingHours ?? 0}
+                      </span>
+                    </div>
+                  )}
+                </div>
+
+                {!nextSemesterData ? (
+                  <div className="next-sem-empty-box is-waiting">
+                    <span className="next-sem-empty-icon">⏳</span>
+                    <div>
+                      <strong>لم يتم نشر جريدة الفصل القادم بعد</strong>
+                      <p>
+                        بمجرد أن تعتمد إدارة الكلية الجريدة الدراسية وتنشرها، ستظهر جميع المواد
+                        المسندة لك هنا تلقائياً.
+                      </p>
+                    </div>
+                  </div>
+                ) : nextCourses.length === 0 ? (
+                  <div className="next-sem-empty-box">
+                    <span className="next-sem-empty-icon">📭</span>
+                    <div>
+                      <strong>لا توجد شعب مسندة لك في الجريدة المنشورة حالياً</strong>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="table-responsive-wrapper">
+                    <table className="doc-sections-table next-sem-table">
+                      <thead>
+                        <tr>
+                          <th>رمز المادة</th>
+                          <th>اسم المادة</th>
+                          <th>الشعبة</th>
+                          <th>الأيام</th>
+                          <th>الوقت</th>
+                          <th>القاعة / المختبر</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {nextCourses.map((course) => (
+                          <tr key={course.sectionId}>
+                            <td className="code-mono">{course.code}</td>
+                            <td>
+                              <strong>{course.name}</strong>
+                            </td>
+                            <td>{course.section}</td>
+                            <td>
+                              <span className="days-pill">{course.days}</span>
+                            </td>
+                            <td dir="ltr">{course.time}</td>
+                            <td>{course.room}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+              </section>
+            </>
+          )}
+
+          {/* نافذة كشف الطلبة */}
           {selectedSection && (
-            <div className="tree-modal-overlay" onClick={() => setSelectedSection(null)}>
-              <div className="tree-modal-box" onClick={(e) => e.stopPropagation()}>
+            <div
+              className="tree-modal-overlay"
+              onClick={() => {
+                setSelectedSection(null);
+                setRosterData(null);
+                setRosterError('');
+              }}
+            >
+              <div className="tree-modal-box" dir="rtl" onClick={(e) => e.stopPropagation()}>
                 <div className="tree-modal-header">
                   <div>
                     <span className="modal-course-code">
-                      {selectedSection.courseCode} • شعبة {selectedSection.sectionNum}
+                      {rosterData?.section?.code || selectedSection.code} •{' '}
+                      {rosterData?.section?.section || selectedSection.section}
                     </span>
-                    <h3>{selectedSection.courseName}</h3>
+                    <h3>{rosterData?.section?.name || selectedSection.name}</h3>
                   </div>
-                  <button className="modal-close-x" onClick={() => setSelectedSection(null)}>✕</button>
+                  <button
+                    type="button"
+                    className="modal-close-x"
+                    onClick={() => {
+                      setSelectedSection(null);
+                      setRosterData(null);
+                      setRosterError('');
+                    }}
+                  >
+                    ✕
+                  </button>
                 </div>
 
                 <div className="section-info-strip">
-                  <span>📅 {selectedSection.days} ({selectedSection.time})</span>
-                  <span>📍 {selectedSection.room}</span>
+                  <span>
+                    📅 {rosterData?.section?.days || selectedSection.days} (
+                    {rosterData?.section?.time || selectedSection.time})
+                  </span>
+                  <span>📍 {rosterData?.section?.room || selectedSection.room}</span>
                 </div>
 
-                <h4 className="roster-title">
-                  كشف الطلبة المسجلين ({selectedSection.enrolledCount} طالب):
-                </h4>
-
-                <div className="roster-list-box">
-                  {selectedSection.students.map((st, idx) => (
-                    <div key={st.id} className="roster-student-row">
-                      <span>{idx + 1}. <strong>{st.name}</strong></span>
-                      <small>{st.id} • {st.major}</small>
+                {isRosterLoading ? (
+                  <p style={{ padding: '14px 0' }}>جاري تحميل كشف الطلبة...</p>
+                ) : rosterError ? (
+                  <p style={{ color: '#b91c1c', fontWeight: 700, padding: '14px 0' }}>
+                    {rosterError}
+                  </p>
+                ) : (
+                  <>
+                    <h4 className="roster-title">
+                      كشف الطلبة المسجلين ({rosterData?.count ?? 0} طالب):
+                    </h4>
+                    <div className="roster-list-box">
+                      {(rosterData?.students || []).length === 0 ? (
+                        <p style={{ padding: '8px 0' }}>لا يوجد طلبة مسجلون في هذه الشعبة.</p>
+                      ) : (
+                        (rosterData?.students || []).map((st) => (
+                          <div key={st.universityId} className="roster-student-row">
+                            <span>
+                              {st.number}. <strong>{st.name}</strong>
+                            </span>
+                            <small>
+                              {st.universityId} • {st.major}
+                            </small>
+                          </div>
+                        ))
+                      )}
                     </div>
-                  ))}
-                </div>
+                  </>
+                )}
               </div>
             </div>
           )}
 
-          {/* نافذة إدارة وتعديل الساعات المكتبية */}
+          {/* نافذة إدارة الساعات المكتبية */}
           {isOfficeModalOpen && (
             <div className="oh-modal-overlay" onClick={() => setIsOfficeModalOpen(false)}>
-              <div className="oh-modal-container" onClick={(e) => e.stopPropagation()}>
+              <div className="oh-modal-container" dir="rtl" onClick={(e) => e.stopPropagation()}>
                 <div className="oh-modal-header">
                   <div className="oh-header-title-group">
                     <div className="oh-header-icon-box">📅</div>
@@ -947,146 +908,168 @@ export default function DoctorSchedule() {
                   </button>
                 </div>
 
-                {/* رسالة التنبيه عند وجود خطأ في الوقت أو تعارض مع المحاضرات */}
                 {(officeError || (!validationState.isValid && validationState.errorMessage)) && (
                   <div className="oh-validation-error-banner">
                     {officeError || validationState.errorMessage}
                   </div>
                 )}
 
-                <div className="oh-days-list">
-                  {DAYS_LIST.map((day) => {
-                    const dayData = officeSchedule[day.key] || { enabled: false, slots: [] };
-                    const isEnabled = dayData.enabled;
-                    const dayLectures = getLecturesForDay(day.key, currentSections);
+                {isOfficeLoading ? (
+                  <p style={{ padding: '20px', textAlign: 'center' }}>
+                    جاري تحميل الساعات المكتبية...
+                  </p>
+                ) : (
+                  <div className="oh-days-list">
+                    {DAYS_LIST.map((day) => {
+                      const dayData = officeSchedule[day.key] || { enabled: false, slots: [] };
+                      const isEnabled = dayData.enabled;
+                      const dayLectures = getLecturesForDay(
+                        day.key,
+                        currentSections,
+                        backendLecturesByDay
+                      );
 
-                    return (
-                      <div
-                        key={day.key}
-                        className={`oh-day-row ${isEnabled ? 'is-enabled' : 'is-disabled'}`}
-                      >
-                        <div className="oh-day-status-col">
-                          <label className="oh-switch">
-                            <input
-                              type="checkbox"
-                              checked={isEnabled}
-                              onChange={() => handleToggleDay(day.key)}
-                            />
-                            <span className="oh-slider"></span>
-                          </label>
+                      return (
+                        <div
+                          key={day.key}
+                          className={`oh-day-row ${isEnabled ? 'is-enabled' : 'is-disabled'}`}
+                        >
+                          <div className="oh-day-status-col">
+                            <label className="oh-switch">
+                              <input
+                                type="checkbox"
+                                checked={isEnabled}
+                                onChange={() => handleToggleDay(day.key)}
+                                disabled={isSavingOffice}
+                              />
+                              <span className="oh-slider"></span>
+                            </label>
 
-                          <div className="oh-day-name-box">
-                            <strong>{day.label}</strong>
-                            <span className={`oh-status-pill ${isEnabled ? 'available' : 'unavailable'}`}>
-                              {isEnabled ? 'متاح' : 'غير متاح'}
-                            </span>
-                            {dayLectures.length > 0 && (
-                              <span className="oh-day-lectures-hint">
-                                📚 محاضرات:{' '}
-                                {dayLectures
-                                  .map(
-                                    (l) =>
-                                      `${formatMinutes12h(l.startMins)} - ${formatMinutes12h(l.endMins)}`
-                                  )
-                                  .join(' ، ')}
+                            <div className="oh-day-name-box">
+                              <strong>{day.label}</strong>
+                              <span
+                                className={`oh-status-pill ${
+                                  isEnabled ? 'available' : 'unavailable'
+                                }`}
+                              >
+                                {isEnabled ? 'متاح' : 'غير متاح'}
                               </span>
+                              {dayLectures.length > 0 && (
+                                <span className="oh-day-lectures-hint">
+                                  📚 محاضرات:{' '}
+                                  {dayLectures
+                                    .map(
+                                      (l) =>
+                                        `${formatMinutes12h(l.startMins)} - ${formatMinutes12h(
+                                          l.endMins
+                                        )}`
+                                    )
+                                    .join(' ، ')}
+                                </span>
+                              )}
+                            </div>
+                          </div>
+
+                          <div className="oh-day-slots-col">
+                            {!isEnabled ? (
+                              <div className="oh-disabled-day-msg">
+                                <span>🚫</span>
+                                <span>لن يتمكن الطلاب من حجز مواعيد في هذا اليوم.</span>
+                              </div>
+                            ) : dayData.slots.length === 0 ? (
+                              <div className="oh-disabled-day-msg">
+                                <span>🕒</span>
+                                <span>
+                                  لا توجد فترات مضافة لهذا اليوم، اضغط على (+ إضافة فترة زمنية).
+                                </span>
+                              </div>
+                            ) : (
+                              <div className="oh-slots-cards-wrap">
+                                {dayData.slots.map((slot, idx) => {
+                                  const isSlotInvalid = validationState.invalidSlotIds.has(slot.id);
+
+                                  return (
+                                    <div
+                                      key={slot.id}
+                                      className={`oh-slot-card ${isSlotInvalid ? 'is-invalid' : ''}`}
+                                    >
+                                      <div className="oh-slot-info">
+                                        <span className="oh-slot-title">
+                                          {SLOT_ORDINAL_NAMES[idx] || `الفترة ${idx + 1}`}
+                                        </span>
+
+                                        <div className="oh-slot-time-inputs">
+                                          <span>من</span>
+                                          <input
+                                            type="time"
+                                            min="08:00"
+                                            max="15:30"
+                                            value={slot.from}
+                                            onChange={(e) =>
+                                              handleTimeChange(day.key, slot.id, 'from', e.target.value)
+                                            }
+                                            disabled={isSavingOffice}
+                                          />
+                                          <span>إلى</span>
+                                          <input
+                                            type="time"
+                                            min="08:30"
+                                            max="16:00"
+                                            value={slot.to}
+                                            onChange={(e) =>
+                                              handleTimeChange(day.key, slot.id, 'to', e.target.value)
+                                            }
+                                            disabled={isSavingOffice}
+                                          />
+                                        </div>
+                                      </div>
+
+                                      <button
+                                        type="button"
+                                        className="oh-delete-slot-btn"
+                                        onClick={() => handleDeleteSlot(day.key, slot.id)}
+                                        title="حذف هذه الفترة"
+                                        disabled={isSavingOffice}
+                                      >
+                                        🗑️
+                                      </button>
+                                    </div>
+                                  );
+                                })}
+                              </div>
                             )}
                           </div>
+
+                          <div className="oh-day-action-col">
+                            <button
+                              type="button"
+                              className="oh-add-slot-btn"
+                              disabled={!isEnabled || isSavingOffice}
+                              onClick={() => handleAddSlot(day.key)}
+                            >
+                              + إضافة فترة زمنية
+                            </button>
+                          </div>
                         </div>
-
-                        <div className="oh-day-slots-col">
-                          {!isEnabled ? (
-                            <div className="oh-disabled-day-msg">
-                              <span>🚫</span>
-                              <span>لن يتمكن الطلاب من حجز مواعيد في هذا اليوم.</span>
-                            </div>
-                          ) : dayData.slots.length === 0 ? (
-                            <div className="oh-disabled-day-msg">
-                              <span>🕒</span>
-                              <span>لا توجد فترات مضافة لهذا اليوم، اضغط على (+ إضافة فترة زمنية).</span>
-                            </div>
-                          ) : (
-                            <div className="oh-slots-cards-wrap">
-                              {dayData.slots.map((slot, idx) => {
-                                const isSlotInvalid = validationState.invalidSlotIds.has(slot.id);
-
-                                return (
-                                  <div
-                                    key={slot.id}
-                                    className={`oh-slot-card ${isSlotInvalid ? 'is-invalid' : ''}`}
-                                  >
-                                    <div className="oh-slot-info">
-                                      <span className="oh-slot-title">
-                                        {SLOT_ORDINAL_NAMES[idx] || `الفترة ${idx + 1}`}
-                                      </span>
-
-                                      <div className="oh-slot-time-inputs">
-                                        <span>من</span>
-                                        <input
-                                          type="time"
-                                          min="08:00"
-                                          max="15:30"
-                                          value={slot.from}
-                                          onChange={(e) =>
-                                            handleTimeChange(day.key, slot.id, 'from', e.target.value)
-                                          }
-                                        />
-                                        <span>إلى</span>
-                                        <input
-                                          type="time"
-                                          min="08:30"
-                                          max="16:00"
-                                          value={slot.to}
-                                          onChange={(e) =>
-                                            handleTimeChange(day.key, slot.id, 'to', e.target.value)
-                                          }
-                                        />
-                                      </div>
-                                    </div>
-
-                                    <button
-                                      type="button"
-                                      className="oh-delete-slot-btn"
-                                      onClick={() => handleDeleteSlot(day.key, slot.id)}
-                                      title="حذف هذه الفترة"
-                                    >
-                                      🗑️
-                                    </button>
-                                  </div>
-                                );
-                              })}
-                            </div>
-                          )}
-                        </div>
-
-                        <div className="oh-day-action-col">
-                          <button
-                            type="button"
-                            className="oh-add-slot-btn"
-                            disabled={!isEnabled}
-                            onClick={() => handleAddSlot(day.key)}
-                          >
-                            + إضافة فترة زمنية
-                          </button>
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
+                      );
+                    })}
+                  </div>
+                )}
 
                 <div className="oh-modal-footer">
                   <button
                     type="button"
                     className="oh-save-btn"
-                    disabled={!validationState.isValid}
+                    disabled={!validationState.isValid || isOfficeLoading || isSavingOffice}
                     onClick={handleSaveOfficeHours}
                   >
-                    💾 حفظ الساعات المكتبية
+                    {isSavingOffice ? 'جاري الحفظ...' : '💾 حفظ الساعات المكتبية'}
                   </button>
                   <button
                     type="button"
                     className="oh-cancel-btn"
                     onClick={() => setIsOfficeModalOpen(false)}
+                    disabled={isSavingOffice}
                   >
                     إلغاء
                   </button>
@@ -1094,7 +1077,6 @@ export default function DoctorSchedule() {
               </div>
             </div>
           )}
-
         </div>
       </main>
     </div>

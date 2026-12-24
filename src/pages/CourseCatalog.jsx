@@ -1,157 +1,35 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Sidebar from '../components/Sidebar';
 import api from '../api/client';
+import { useApi } from '../hooks/useApi';
 import './CourseCatalogAdmin.css';
 
-// كل مادة مرتبطة تلقائياً بنوعها: lecture (محاضرة) أو lab (مختبر)
-const AVAILABLE_COURSES = [
-  { name: 'برمجة الويب متقدمة', type: 'lecture' },
-  { name: 'تعلم الآلة (ML)', type: 'lecture' },
-  { name: 'حوسبة سحابية', type: 'lecture' },
-  { name: 'مشروع التخرج 1', type: 'lecture' },
-  { name: 'تراكيب البيانات والخوارزميات', type: 'lecture' },
-  { name: 'قواعد البيانات', type: 'lecture' },
-  { name: 'هندسة البرمجيات', type: 'lecture' },
-  { name: 'شبكات الحاسوب', type: 'lecture' },
-  { name: 'نظم التشغيل', type: 'lecture' },
-  { name: 'أمن المعلومات والتشفير', type: 'lecture' },
-  { name: 'مختبر برمجة الويب', type: 'lab' },
-  { name: 'مختبر تراكيب البيانات', type: 'lab' },
-  { name: 'مختبر قواعد البيانات', type: 'lab' },
+const DAY_FULL_NAMES = [
+  'الأحد',
+  'الإثنين',
+  'الثلاثاء',
+  'الأربعاء',
+  'الخميس',
+  'الجمعة',
+  'السبت',
 ];
 
-// قائمة احتياطية للدكاترة تُستخدم حتى يجهز endpoint الباك إند (GET /admin/doctors)
-const AVAILABLE_DOCTORS = [
-  { id: 1, name: 'د. إبراهيم الجازي', isAvailable: true },
-  { id: 2, name: 'د. خالد الطراونة', isAvailable: true },
-  { id: 3, name: 'د. أحمد المجالي', isAvailable: true },
-  { id: 4, name: 'د. طارق الحسن', isAvailable: true },
-  { id: 5, name: 'د. مريم العدوان', isAvailable: true },
-  { id: 6, name: 'د. عمر المجالي', isAvailable: false },
-  { id: 7, name: 'د. ليلى الزعبي', isAvailable: true },
-  { id: 8, name: 'د. سامي النسور', isAvailable: true },
-];
-
-// قائمة القاعات والمختبرات للـ Listbox
-const AVAILABLE_ROOMS = [
-  { name: 'قاعة 101', category: 'hall' },
-  { name: 'قاعة 102', category: 'hall' },
-  { name: 'قاعة 105', category: 'hall' },
-  { name: 'قاعة 201', category: 'hall' },
-  { name: 'قاعة 204', category: 'hall' },
-  { name: 'مدرج الكلية', category: 'hall' },
-  { name: 'مختبر 1', category: 'lab' },
-  { name: 'مختبر 2', category: 'lab' },
-  { name: 'مختبر 3', category: 'lab' },
-  { name: 'مختبر الذكاء 1', category: 'lab' },
-  { name: 'مختبر المشاريع', category: 'lab' },
-  { name: 'مختبر الشبكات', category: 'lab' },
-];
-
-const INITIAL_CATALOG_COURSES = [
-  {
-    id: 1,
-    name: 'برمجة الويب متقدمة',
-    sessionType: 'lecture',
-    doctorId: 1,
-    doctor: 'د. إبراهيم الجازي',
-    days: 'ح ث خ',
-    time: '09:30 - 10:30',
-    room: 'مختبر 3',
-  },
-  {
-    id: 2,
-    name: 'تعلم الآلة (ML)',
-    sessionType: 'lecture',
-    doctorId: 2,
-    doctor: 'د. خالد الطراونة',
-    days: 'ح ث خ',
-    time: '10:30 - 11:30',
-    room: 'مختبر الذكاء 1',
-  },
-  {
-    id: 3,
-    name: 'حوسبة سحابية',
-    sessionType: 'lecture',
-    doctorId: 3,
-    doctor: 'د. أحمد المجالي',
-    days: 'ن ر',
-    time: '11:30 - 01:00',
-    room: 'قاعة 105',
-  },
-  {
-    id: 4,
-    name: 'مشروع التخرج 1',
-    sessionType: 'lecture',
-    doctorId: 1,
-    doctor: 'د. إبراهيم الجازي',
-    days: 'ح ث خ',
-    time: '08:30 - 09:30',
-    room: 'مختبر المشاريع',
-  },
-  {
-    id: 5,
-    name: 'مختبر برمجة الويب',
-    sessionType: 'lab',
-    doctorId: 1,
-    doctor: 'د. إبراهيم الجازي',
-    days: 'خ',
-    time: '10:30 - 11:30',
-    room: 'مختبر 3',
-  },
-];
-
-const DAY_PATTERNS = [
-  {
-    key: 'STT',
-    code: 'ح ث خ',
-    label: 'أحد - ثلاثاء - خميس',
-    durationLabel: 'ساعة واحدة',
-  },
-  {
-    key: 'MW',
-    code: 'ن ر',
-    label: 'إثنين - أربعاء',
-    durationLabel: 'ساعة ونصف',
-  },
-];
-
-// الأيام المتاحة للمختبر (يوم واحد فقط: أحد أو ثلاثاء أو خميس)
-const LAB_DAY_OPTIONS = [
-  { key: 'SUN', code: 'ح', label: 'الأحد' },
-  { key: 'TUE', code: 'ث', label: 'الثلاثاء' },
-  { key: 'THU', code: 'خ', label: 'الخميس' },
-];
-
-// أوقات أحد - ثلاثاء - خميس + المختبر (ساعة واحدة بدءاً من 8:30 ص)
-const HOURLY_SLOTS = [
-  { value: '08:30 - 09:30', label: '8:30 ص - 9:30 ص' },
-  { value: '09:30 - 10:30', label: '9:30 ص - 10:30 ص' },
-  { value: '10:30 - 11:30', label: '10:30 ص - 11:30 ص' },
-  { value: '11:30 - 12:30', label: '11:30 ص - 12:30 م' },
-  { value: '12:30 - 01:30', label: '12:30 م - 1:30 م' },
-  { value: '01:30 - 02:30', label: '1:30 م - 2:30 م' },
-  { value: '02:30 - 03:30', label: '2:30 م - 3:30 م' },
-  { value: '03:30 - 04:30', label: '3:30 م - 4:30 م' },
-];
-
-// أوقات إثنين - أربعاء (ساعة ونصف بدءاً من 8:30 ص)
-const MW_SLOTS = [
-  { value: '08:30 - 10:00', label: '8:30 ص - 10:00 ص' },
-  { value: '10:00 - 11:30', label: '10:00 ص - 11:30 ص' },
-  { value: '11:30 - 01:00', label: '11:30 ص - 1:00 م' },
-  { value: '01:00 - 02:30', label: '1:00 م - 2:30 م' },
-  { value: '02:30 - 04:00', label: '2:30 م - 4:00 م' },
-];
+const SINGLE_DAY_LABELS = {
+  ح: 'الأحد',
+  ن: 'الإثنين',
+  ث: 'الثلاثاء',
+  ر: 'الأربعاء',
+  خ: 'الخميس',
+  ج: 'الجمعة',
+  س: 'السبت',
+};
 
 const EMPTY_FORM = {
-  name: '',
-  sessionType: '', // يتحدد تلقائياً بمجرد اختيار المادة
-  doctor: '',
-  dayPattern: 'STT', // 'STT' | 'MW' (للمحاضرة)
-  labDay: 'SUN', // 'SUN' | 'TUE' | 'THU' (للمختبر)
-  time: HOURLY_SLOTS[0].value,
-  room: '',
+  courseId: '',
+  instructorId: '',
+  roomId: '',
+  daysKey: '',
+  start: '',
 };
 
 // تطبيع النص العربي لتسهيل البحث (تجاهل الهمزات والتشكيل واختلاف ة/ه و ى/ي)
@@ -165,92 +43,51 @@ const normalizeArabic = (text = '') =>
     .replace(/ى/g, 'ي')
     .replace(/[\u064B-\u065F]/g, '');
 
-// تحويل وقت الجدول الجامعي (مثل 01:00) إلى دقائق بنظام 24 ساعة للمقارنة
-const parseTimeToMinutes = (timeStr) => {
-  if (!timeStr || !timeStr.includes(':')) return null;
-  const [hStr, mStr] = timeStr.trim().split(':');
-  let h = parseInt(hStr, 10);
-  const m = parseInt(mStr, 10);
-  if (Number.isNaN(h) || Number.isNaN(m)) return null;
-  if (h >= 1 && h <= 7) h += 12;
-  return h * 60 + m;
-};
+const makeDaysKey = (daysArr = []) =>
+  [...daysArr].sort((a, b) => a - b).join(',');
 
-// استنتاج نوع المادة تلقائياً (حتى للمواد القديمة المحفوظة في localStorage)
-const inferCourseType = (courseName, fallbackCourse = null) => {
-  const known = AVAILABLE_COURSES.find((c) => c.name === courseName);
-  if (known) return known.type;
-  const cleanDays = (fallbackCourse?.days || '').trim();
-  if (
-    fallbackCourse?.sessionType === 'lab' ||
-    LAB_DAY_OPTIONS.some((d) => d.code === cleanDays || d.label === cleanDays)
-  ) {
-    return 'lab';
-  }
-  const cleanName = (courseName || '').toLowerCase();
-  if (cleanName.includes('مختبر') || cleanName.includes('lab')) {
-    return 'lab';
-  }
-  return 'lecture';
-};
-
-const isCourseLab = (course) => {
-  return inferCourseType(course?.name, course) === 'lab';
-};
-
-const detectDayPattern = (daysStr) => {
-  const clean = (daysStr || '').trim();
-  if (clean.includes('ر') || clean === 'ن ث') return 'MW';
-  return 'STT';
-};
-
-const detectLabDay = (daysStr) => {
-  const clean = (daysStr || '').trim();
-  if (clean === 'ح' || clean === 'الأحد' || clean === 'الاحد') return 'SUN';
-  if (clean === 'ث' || clean === 'الثلاثاء') return 'TUE';
-  if (clean === 'خ' || clean === 'الخميس') return 'THU';
-  return 'SUN';
-};
-
-const formatDaysLabel = (daysStr) => {
-  const clean = (daysStr || '').trim();
-  if (clean === 'ح') return 'الأحد';
-  if (clean === 'ث') return 'الثلاثاء';
-  if (clean === 'خ') return 'الخميس';
-  if (clean === 'ن ر' || clean === 'ن ث') return 'إثنين - أربعاء';
+const formatDaysString = (daysStr) => {
+  const clean = (daysStr || '').trim().replace(/\s+/g, ' ');
   if (clean === 'ح ث خ') return 'أحد - ثلاثاء - خميس';
-  return clean;
+  if (clean === 'ن ر') return 'إثنين - أربعاء';
+  if (SINGLE_DAY_LABELS[clean]) return SINGLE_DAY_LABELS[clean];
+  return clean || '—';
 };
 
-// توحيد شكل بيانات الدكاترة القادمة من الباك إند
-const normalizeDoctorsList = (payload) => {
-  const rawList = Array.isArray(payload)
-    ? payload
-    : payload?.doctors || payload?.data || [];
+const formatDaysArrayLabel = (daysArr = []) => {
+  const sorted = [...daysArr].sort((a, b) => a - b);
+  if (sorted.length === 1) return DAY_FULL_NAMES[sorted[0]] || '';
+  const key = sorted.join(',');
+  if (key === '0,2,4') return 'أحد - ثلاثاء - خميس';
+  if (key === '1,3') return 'إثنين - أربعاء';
+  return sorted
+    .map((d) => DAY_FULL_NAMES[d] || '')
+    .filter(Boolean)
+    .join(' - ');
+};
 
-  if (!Array.isArray(rawList)) return [];
+const formatTime12Ar = (hhmm) => {
+  if (!hhmm || !hhmm.includes(':')) return hhmm || '';
+  const [hStr, mStr] = hhmm.split(':');
+  const h = parseInt(hStr, 10);
+  if (Number.isNaN(h)) return hhmm;
+  const suffix = h >= 12 ? 'م' : 'ص';
+  const hour12 = h % 12 === 0 ? 12 : h % 12;
+  return `${hour12}:${mStr} ${suffix}`;
+};
 
-  return rawList
-    .map((doc) => {
-      const name = (doc?.name || doc?.fullName || '').trim();
-      if (!name) return null;
-
-      const isAvailable =
-        typeof doc?.isAvailable === 'boolean'
-          ? doc.isAvailable
-          : typeof doc?.is_available === 'boolean'
-          ? doc.is_available
-          : typeof doc?.available === 'boolean'
-          ? doc.available
-          : true;
-
-      return {
-        id: doc?.id ?? doc?.doctorId ?? name,
-        name,
-        isAvailable,
-      };
-    })
-    .filter(Boolean);
+const formatSlotDurationLabel = (start, end) => {
+  if (!start || !end) return '';
+  const [sh, sm] = start.split(':').map(Number);
+  const [eh, em] = end.split(':').map(Number);
+  if ([sh, sm, eh, em].some(Number.isNaN)) return '';
+  const diff = eh * 60 + em - (sh * 60 + sm);
+  if (diff === 60) return 'ساعة واحدة';
+  if (diff === 90) return 'ساعة ونصف';
+  if (diff === 120) return 'ساعتان';
+  if (diff === 180) return '3 ساعات';
+  if (diff > 0) return `${diff} دقيقة`;
+  return '';
 };
 
 // قائمة اختيار مزوّدة ببار بحث داخلي (للمواد عند الإضافة، وللمدرسين)
@@ -261,6 +98,7 @@ function SearchableSelect({
   placeholder,
   searchPlaceholder,
   emptyText = 'لا توجد نتائج مطابقة',
+  disabled = false,
   onChange,
 }) {
   const [isOpen, setIsOpen] = useState(false);
@@ -274,7 +112,9 @@ function SearchableSelect({
     const normalizedQuery = normalizeArabic(query);
     if (!normalizedQuery) return options;
     return options.filter((opt) =>
-      normalizeArabic(`${opt.label} ${opt.badge || ''}`).includes(normalizedQuery)
+      normalizeArabic(
+        `${opt.label} ${opt.badge || ''} ${opt.searchText || ''}`
+      ).includes(normalizedQuery)
     );
   }, [options, query]);
 
@@ -327,6 +167,7 @@ function SearchableSelect({
   }, [isOpen]);
 
   const handleToggle = () => {
+    if (disabled) return;
     setIsOpen((prev) => {
       if (prev) setQuery('');
       return !prev;
@@ -340,10 +181,14 @@ function SearchableSelect({
   };
 
   return (
-    <div className={`cat-ss-wrapper ${isOpen ? 'is-open' : ''}`} ref={wrapperRef}>
+    <div
+      className={`cat-ss-wrapper ${isOpen ? 'is-open' : ''}`}
+      ref={wrapperRef}
+    >
       <button
         id={id}
         type="button"
+        disabled={disabled}
         className={`cat-ss-trigger ${!selectedOption ? 'is-placeholder' : ''}`}
         aria-haspopup="listbox"
         aria-expanded={isOpen}
@@ -357,13 +202,17 @@ function SearchableSelect({
             {selectedOption.badge}
           </span>
         )}
-        <span className="cat-ss-arrow" aria-hidden="true">▾</span>
+        <span className="cat-ss-arrow" aria-hidden="true">
+          ▾
+        </span>
       </button>
 
       {isOpen && (
         <div className="cat-ss-dropdown">
           <div className="cat-ss-search-box">
-            <span className="cat-ss-search-icon" aria-hidden="true">🔍</span>
+            <span className="cat-ss-search-icon" aria-hidden="true">
+              🔍
+            </span>
             <input
               ref={searchInputRef}
               type="text"
@@ -415,9 +264,13 @@ function SearchableSelect({
                         className={`cat-ss-option ${isSelected ? 'selected' : ''}`}
                         onClick={() => handleSelect(opt.value)}
                       >
-                        <span className="cat-ss-option-label">{opt.label}</span>
+                        <span className="cat-ss-option-label">
+                          {opt.label}
+                        </span>
                         {opt.badge && (
-                          <span className={`cat-ss-badge ${opt.badgeType || ''}`}>
+                          <span
+                            className={`cat-ss-badge ${opt.badgeType || ''}`}
+                          >
                             {opt.badge}
                           </span>
                         )}
@@ -435,202 +288,197 @@ function SearchableSelect({
 }
 
 export default function CourseCatalogAdmin() {
-  const [isGenerating, setIsGenerating] = useState(false);
+  const { data, loading, error, reload } = useApi('/admin/gazette');
 
-  const [isPublished, setIsPublished] = useState(() => {
-    try {
-      const saved = localStorage.getItem('masar_published_course_catalog');
-      return saved ? Boolean(JSON.parse(saved).isPublished) : false;
-    } catch {
-      return false;
-    }
+  // بيانات نافذة الإضافة والتعديل من الباك إند (/admin/gazette/sections/form-data)
+  const [formCatalog, setFormCatalog] = useState({
+    loaded: false,
+    loading: false,
+    error: '',
+    courses: [],
+    instructors: [],
+    rooms: [],
   });
 
-  const [publishedAt, setPublishedAt] = useState(() => {
-    try {
-      const saved = localStorage.getItem('masar_published_course_catalog');
-      return saved ? JSON.parse(saved).publishedAt : null;
-    } catch {
-      return null;
-    }
-  });
-
-  const [catalogGenerated, setCatalogGenerated] = useState(() => {
-    try {
-      const saved = localStorage.getItem('masar_published_course_catalog');
-      return saved ? Boolean(JSON.parse(saved).isPublished) : false;
-    } catch {
-      return false;
-    }
-  });
-
-  const [catalogCourses, setCatalogCourses] = useState(() => {
-    try {
-      const saved = localStorage.getItem('masar_published_course_catalog');
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed.courses) && parsed.courses.length > 0) {
-          return parsed.courses;
-        }
-      }
-    } catch {
-      // تجاهل خطأ القراءة
-    }
-    return INITIAL_CATALOG_COURSES;
-  });
-
-  // قائمة الدكاترة وحالة توفرهم (تُجلب من الباك إند مع fallback مؤقت)
-  const [doctors, setDoctors] = useState(AVAILABLE_DOCTORS);
-
-  // بار البحث في جدول الجريدة (يبحث باسم المادة أو اسم المدرس)
+  // البحث والرسائل وحالة النشر
   const [tableSearch, setTableSearch] = useState('');
-
   const [feedbackMsg, setFeedbackMsg] = useState('');
+  const [actionError, setActionError] = useState('');
+  const [publishLoading, setPublishLoading] = useState(false);
 
-  // حالات نافذة الإضافة والتعديل والحذف
+  // حالات نافذة الإضافة والتعديل
   const [isFormModalOpen, setIsFormModalOpen] = useState(false);
-  const [editingCourseId, setEditingCourseId] = useState(null);
+  const [editingSectionId, setEditingSectionId] = useState(null);
+  const [editingSectionDetail, setEditingSectionDetail] = useState(null);
+  const [editLoading, setEditLoading] = useState(false);
   const [formData, setFormData] = useState(EMPTY_FORM);
   const [formError, setFormError] = useState('');
-  const [courseToDelete, setCourseToDelete] = useState(null);
+  const [saving, setSaving] = useState(false);
 
-  // جلب الدكاترة وحالة توفرهم من الباك إند عند فتح الصفحة
-  useEffect(() => {
-    let isMounted = true;
+  // حالة جلب الأوقات المتاحة وفحص التعارض من الباك إند
+  const [timesState, setTimesState] = useState({
+    loading: false,
+    error: '',
+    times: [],
+    availableCount: 0,
+  });
+  const [timesReloadKey, setTimesReloadKey] = useState(0);
 
-    api
-      .get('/admin/doctors')
-      .then((res) => {
-        if (!isMounted) return;
-        const normalized = normalizeDoctorsList(res.data);
-        if (normalized.length > 0) {
-          setDoctors(normalized);
-        }
-      })
-      .catch(() => {
-        // إذا الباك إند غير شغال أو المسار لسه مش جاهز، نبقى على القائمة الاحتياطية مؤقتاً
-      });
+  const modalSessionRef = useRef(0);
 
-    return () => {
-      isMounted = false;
-    };
+  // جلب بيانات النافذة (المواد، الدكاترة المتاحين، القاعات)
+  const loadFormData = useCallback(async () => {
+    setFormCatalog((prev) => ({ ...prev, loading: true, error: '' }));
+    try {
+      const res = await api.get('/admin/gazette/sections/form-data');
+      const payload = {
+        loaded: true,
+        loading: false,
+        error: '',
+        courses: Array.isArray(res.data?.courses) ? res.data.courses : [],
+        instructors: Array.isArray(res.data?.instructors)
+          ? res.data.instructors
+          : [],
+        rooms: Array.isArray(res.data?.rooms) ? res.data.rooms : [],
+      };
+      setFormCatalog(payload);
+      return payload;
+    } catch (err) {
+      const msg = err.message || 'تعذّر تحميل بيانات المواد والدكاترة والقاعات.';
+      setFormCatalog((prev) => ({ ...prev, loading: false, error: msg }));
+      return null;
+    }
   }, []);
 
-  const syncCatalogToStorage = (publishState, timeStr, coursesList = catalogCourses) => {
-    localStorage.setItem(
-      'masar_published_course_catalog',
-      JSON.stringify({
-        isPublished: publishState,
-        publishedAt: timeStr,
-        courses: coursesList,
-      })
-    );
-  };
+  useEffect(() => {
+    loadFormData();
+  }, [loadFormData]);
 
-  // تصفية صفوف الجدول حسب اسم المادة أو اسم المدرس
-  const filteredCatalogCourses = useMemo(() => {
-    const normalizedQuery = normalizeArabic(tableSearch);
-    if (!normalizedQuery) return catalogCourses;
-    return catalogCourses.filter(
-      (c) =>
-        normalizeArabic(c.name).includes(normalizedQuery) ||
-        normalizeArabic(c.doctor).includes(normalizedQuery)
-    );
-  }, [catalogCourses, tableSearch]);
+  const semesterLabel = data?.semester?.label || '';
+  const status = data?.status ?? null; // 'PUBLISHED' | 'DRAFT' | null
+  const isPublished = status === 'PUBLISHED';
 
-  // دمج قائمة المواد الأساسية مع أي مواد محفوظة مسبقاً
-  const courseOptions = useMemo(() => {
+  const sections = useMemo(
+    () => (Array.isArray(data?.sections) ? data.sections : []),
+    [data]
+  );
+
+  // خريطة المواد بالرمز لتحديد نوع المادة (محاضرة / مختبر) بدقة من الباك
+  const courseByCode = useMemo(() => {
     const map = new Map();
-    AVAILABLE_COURSES.forEach((item) => map.set(item.name, item));
-    catalogCourses.forEach((c) => {
-      if (c.name && !map.has(c.name)) {
-        map.set(c.name, { name: c.name, type: inferCourseType(c.name, c) });
-      }
+    formCatalog.courses.forEach((c) => {
+      if (c.code) map.set(c.code, c);
     });
-    return Array.from(map.values());
-  }, [catalogCourses]);
+    return map;
+  }, [formCatalog.courses]);
 
-  // تجهيز خيارات المواد لقائمة البحث داخل النافذة (عند الإضافة)
+  const getCourseIsLab = useCallback(
+    (row) => {
+      const matched = courseByCode.get(row.code);
+      if (typeof matched?.isLab === 'boolean') return matched.isLab;
+      const cleanName = (row.name || '').toLowerCase();
+      const cleanDays = (row.days || '').trim();
+      if (cleanName.includes('مختبر') || cleanName.includes('lab')) return true;
+      if (Object.prototype.hasOwnProperty.call(SINGLE_DAY_LABELS, cleanDays)) {
+        return true;
+      }
+      return false;
+    },
+    [courseByCode]
+  );
+
+  // تصفية صفوف الجدول حسب اسم المادة، رمزها، الشعبة، المدرس، أو القاعة
+  const filteredSections = useMemo(() => {
+    const normalizedQuery = normalizeArabic(tableSearch);
+    if (!normalizedQuery) return sections;
+    return sections.filter((c) =>
+      normalizeArabic(
+        `${c.name || ''} ${c.code || ''} ${c.section || ''} ${c.doctor || ''} ${c.room || ''}`
+      ).includes(normalizedQuery)
+    );
+  }, [sections, tableSearch]);
+
+  // المادة المختارة حالياً داخل النافذة (في الإضافة أو التعديل)
+  const selectedCourseObj = useMemo(() => {
+    if (editingSectionId !== null && editingSectionDetail?.course) {
+      return editingSectionDetail.course;
+    }
+    if (!formData.courseId) return null;
+    return (
+      formCatalog.courses.find(
+        (c) => String(c.courseId) === String(formData.courseId)
+      ) || null
+    );
+  }, [editingSectionId, editingSectionDetail, formData.courseId, formCatalog.courses]);
+
+  const hasSelectedCourse = Boolean(selectedCourseObj);
+  const isLabSelected = Boolean(selectedCourseObj?.isLab);
+
+  // خيارات المواد لقائمة البحث (عند الإضافة فقط)
   const searchableCourseOptions = useMemo(() => {
-    const lectures = courseOptions
-      .filter((c) => c.type === 'lecture')
-      .map((item) => ({
-        key: `lec-${item.name}`,
-        value: item.name,
-        label: item.name,
+    const lectures = formCatalog.courses
+      .filter((c) => !c.isLab)
+      .map((c) => ({
+        key: `lec-${c.courseId}`,
+        value: String(c.courseId),
+        label: `${c.name} (${c.code})`,
+        searchText: `${c.code} ${c.hours} ساعات`,
         group: 'المواد النظرية (محاضرات)',
-        badge: 'محاضرة',
+        badge: `محاضرة • ${c.hours} س`,
         badgeType: 'lecture',
       }));
-    const labs = courseOptions
-      .filter((c) => c.type === 'lab')
-      .map((item) => ({
-        key: `lab-${item.name}`,
-        value: item.name,
-        label: item.name,
+    const labs = formCatalog.courses
+      .filter((c) => c.isLab)
+      .map((c) => ({
+        key: `lab-${c.courseId}`,
+        value: String(c.courseId),
+        label: `${c.name} (${c.code})`,
+        searchText: `${c.code} ${c.hours} ساعات`,
         group: 'المختبرات',
-        badge: 'مختبر',
+        badge: `مختبر • ${c.hours} س`,
         badgeType: 'lab',
       }));
     return [...lectures, ...labs];
-  }, [courseOptions]);
+  }, [formCatalog.courses]);
 
-  // دمج القاعات والمختبرات الأساسية مع أي قاعات محفوظة مسبقاً
-  const roomOptions = useMemo(() => {
-    const map = new Map();
-    AVAILABLE_ROOMS.forEach((item) => map.set(item.name, item));
-    catalogCourses.forEach((c) => {
-      if (c.room && !map.has(c.room)) {
-        const category = c.room.includes('مختبر') ? 'lab' : 'hall';
-        map.set(c.room, { name: c.room, category });
-      }
-    });
-    return Array.from(map.values());
-  }, [catalogCourses]);
-
-  const hallRoomOptions = useMemo(
-    () => roomOptions.filter((r) => r.category === 'hall'),
-    [roomOptions]
-  );
-  const labRoomOptions = useMemo(
-    () => roomOptions.filter((r) => r.category === 'lab'),
-    [roomOptions]
-  );
-
-  const editingCourse = useMemo(
-    () =>
-      editingCourseId !== null
-        ? catalogCourses.find((c) => c.id === editingCourseId) || null
-        : null,
-    [catalogCourses, editingCourseId]
-  );
-
-  // خيارات الدكاترة: المتاحون فقط، مع إبقاء الدكتور الحالي عند تعديل مادة قديمة إذا صار غير متاح
+  // خيارات الدكاترة المتاحين + إبقاء الدكتور الحالي في التعديل لو صار غير متاح
   const selectableDoctorOptions = useMemo(() => {
-    const active = doctors.filter((doc) => doc.isAvailable);
+    const active = formCatalog.instructors.map((doc) => ({
+      instructorId: String(doc.instructorId),
+      name: doc.name,
+      department: doc.department || '',
+      isAvailable: true,
+    }));
 
-    if (editingCourse?.doctor && !active.some((d) => d.name === editingCourse.doctor)) {
-      const existingDoc = doctors.find((d) => d.name === editingCourse.doctor);
-      return [
-        {
-          id: existingDoc?.id ?? editingCourse.doctorId ?? `legacy-${editingCourse.doctor}`,
-          name: editingCourse.doctor,
-          isAvailable: false,
-        },
-        ...active,
-      ];
+    if (
+      editingSectionId !== null &&
+      editingSectionDetail?.instructorId !== null &&
+      editingSectionDetail?.instructorId !== undefined
+    ) {
+      const currentId = String(editingSectionDetail.instructorId);
+      if (!active.some((d) => d.instructorId === currentId)) {
+        return [
+          {
+            instructorId: currentId,
+            name: editingSectionDetail.instructorName || `دكتور #${currentId}`,
+            department: '',
+            isAvailable: false,
+          },
+          ...active,
+        ];
+      }
     }
 
     return active;
-  }, [doctors, editingCourse]);
+  }, [formCatalog.instructors, editingSectionId, editingSectionDetail]);
 
-  // تجهيز خيارات الدكاترة لقائمة البحث داخل النافذة
   const searchableDoctorOptions = useMemo(
     () =>
       selectableDoctorOptions.map((doc) => ({
-        key: doc.id,
-        value: doc.name,
-        label: doc.name,
+        key: doc.instructorId,
+        value: doc.instructorId,
+        label: doc.department ? `${doc.name} (${doc.department})` : doc.name,
+        searchText: `${doc.name} ${doc.department}`,
         badge: !doc.isAvailable ? 'غير متاح حالياً' : undefined,
         badgeType: !doc.isAvailable ? 'unavailable' : undefined,
       })),
@@ -638,277 +486,381 @@ export default function CourseCatalogAdmin() {
   );
 
   const selectedDoctorObj = useMemo(
-    () => selectableDoctorOptions.find((d) => d.name === formData.doctor) || null,
-    [selectableDoctorOptions, formData.doctor]
+    () =>
+      selectableDoctorOptions.find(
+        (d) => d.instructorId === String(formData.instructorId)
+      ) || null,
+    [selectableDoctorOptions, formData.instructorId]
   );
-  const isSelectedDoctorUnavailable = Boolean(
+
+  const isSelectedInstructorUnavailable = Boolean(
     selectedDoctorObj && !selectedDoctorObj.isAvailable
   );
 
-  const hasSelectedCourse = Boolean(formData.name);
-  const isLabSelected = hasSelectedCourse && formData.sessionType === 'lab';
+  // تقسيم القاعات إلى قاعات دراسية ومختبرات
+  const hallRoomOptions = useMemo(
+    () => formCatalog.rooms.filter((r) => r.type === 'LECTURE_HALL'),
+    [formCatalog.rooms]
+  );
+  const labRoomOptions = useMemo(
+    () => formCatalog.rooms.filter((r) => r.type === 'LAB'),
+    [formCatalog.rooms]
+  );
 
-  // الأوقات المقترحة حسب النوع ونمط الأيام
-  const activeSlots =
-    isLabSelected || formData.dayPattern === 'STT' ? HOURLY_SLOTS : MW_SLOTS;
+  // جلب الأوقات المتاحة من الباك بمجرد اكتمال اختيار (المادة + المدرس + القاعة)
+  useEffect(() => {
+    const ready =
+      isFormModalOpen &&
+      !editLoading &&
+      Boolean(formData.courseId) &&
+      Boolean(formData.instructorId) &&
+      Boolean(formData.roomId);
 
-  // تشغيل موديل توليد الجريدة
-  const handleRunAiCatalog = () => {
-    setIsGenerating(true);
+    if (!ready || isSelectedInstructorUnavailable) {
+      setTimesState({ loading: false, error: '', times: [], availableCount: 0 });
+      return undefined;
+    }
+
+    let cancelled = false;
+    setTimesState((prev) => ({ ...prev, loading: true, error: '' }));
+
+    const url =
+      editingSectionId !== null
+        ? `/admin/gazette/sections/${editingSectionId}/times?instructorId=${encodeURIComponent(
+            formData.instructorId
+          )}&roomId=${encodeURIComponent(formData.roomId)}`
+        : `/admin/gazette/sections/times?courseId=${encodeURIComponent(
+            formData.courseId
+          )}&instructorId=${encodeURIComponent(
+            formData.instructorId
+          )}&roomId=${encodeURIComponent(formData.roomId)}`;
+
+    api
+      .get(url)
+      .then((res) => {
+        if (cancelled) return;
+        const times = Array.isArray(res.data?.times) ? res.data.times : [];
+        const availableCount = Number(
+          res.data?.availableCount ?? times.filter((t) => t.available).length
+        );
+
+        setTimesState({ loading: false, error: '', times, availableCount });
+
+        // تثبيت الاختيار الحالي لو لسه متاح، أو اختيار الموعد الحالي للشعبة، أو أول وقت متاح
+        setFormData((prev) => {
+          if (times.length === 0) {
+            return prev.daysKey === '' && prev.start === ''
+              ? prev
+              : { ...prev, daysKey: '', start: '' };
+          }
+
+          const exactAvailable = times.find(
+            (t) =>
+              makeDaysKey(t.days) === prev.daysKey &&
+              t.start === prev.start &&
+              t.available
+          );
+          if (exactAvailable) return prev;
+
+          const currentSlot = times.find((t) => t.current && t.available);
+          if (currentSlot) {
+            return {
+              ...prev,
+              daysKey: makeDaysKey(currentSlot.days),
+              start: currentSlot.start,
+            };
+          }
+
+          const sameGroupSlots = prev.daysKey
+            ? times.filter((t) => makeDaysKey(t.days) === prev.daysKey)
+            : [];
+          if (sameGroupSlots.length > 0) {
+            const firstAvail = sameGroupSlots.find((t) => t.available);
+            return {
+              ...prev,
+              start: firstAvail ? firstAvail.start : '',
+            };
+          }
+
+          const firstAvailableGlobal = times.find((t) => t.available);
+          const fallbackSlot = firstAvailableGlobal || times[0];
+          return {
+            ...prev,
+            daysKey: makeDaysKey(fallbackSlot.days),
+            start: firstAvailableGlobal ? firstAvailableGlobal.start : '',
+          };
+        });
+      })
+      .catch((err) => {
+        if (cancelled) return;
+        setTimesState({
+          loading: false,
+          error: err.message || 'تعذّر تحميل الأوقات المتاحة.',
+          times: [],
+          availableCount: 0,
+        });
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [
+    isFormModalOpen,
+    editLoading,
+    editingSectionId,
+    formData.courseId,
+    formData.instructorId,
+    formData.roomId,
+    isSelectedInstructorUnavailable,
+    timesReloadKey,
+  ]);
+
+  // تجميع الأوقات حسب نمط الأيام / يوم المختبر كما ترجع من الباك إند
+  const dayGroups = useMemo(() => {
+    const map = new Map();
+    timesState.times.forEach((slot) => {
+      const daysKey = makeDaysKey(slot.days);
+      if (!map.has(daysKey)) {
+        map.set(daysKey, {
+          daysKey,
+          days: [...slot.days].sort((a, b) => a - b),
+          daysLabel: formatDaysArrayLabel(slot.days),
+          durationLabel: formatSlotDurationLabel(slot.start, slot.end),
+          slots: [],
+          availableCount: 0,
+        });
+      }
+      const group = map.get(daysKey);
+      group.slots.push(slot);
+      if (slot.available) group.availableCount += 1;
+    });
+    return Array.from(map.values());
+  }, [timesState.times]);
+
+  const activeDayGroup = useMemo(
+    () => dayGroups.find((g) => g.daysKey === formData.daysKey) || dayGroups[0] || null,
+    [dayGroups, formData.daysKey]
+  );
+
+  const unavailableInActiveGroup = useMemo(
+    () =>
+      activeDayGroup
+        ? activeDayGroup.slots.filter((s) => !s.available)
+        : [],
+    [activeDayGroup]
+  );
+
+  const selectedSlot = useMemo(() => {
+    if (!formData.daysKey || !formData.start) return null;
+    return (
+      timesState.times.find(
+        (t) =>
+          makeDaysKey(t.days) === formData.daysKey && t.start === formData.start
+      ) || null
+    );
+  }, [timesState.times, formData.daysKey, formData.start]);
+
+  // نشر الجريدة رسمياً للطلاب: PATCH /admin/gazette/publish
+  const handlePublishCatalog = async () => {
+    if (sections.length === 0) return;
     setFeedbackMsg('');
-    setTimeout(() => {
-      setIsGenerating(false);
-      setCatalogGenerated(true);
-      syncCatalogToStorage(isPublished, publishedAt, catalogCourses);
-      setFeedbackMsg('✨ تم توليد الجريدة الدراسية بالذكاء الاصطناعي بنجاح دون أي تعارض زمني.');
-    }, 2500);
+    setActionError('');
+    setPublishLoading(true);
+    try {
+      const res = await api.patch('/admin/gazette/publish');
+      setFeedbackMsg(
+        `📢 ${res.data?.message || 'تم نشر الجريدة الدراسية رسمياً للطلاب!'}`
+      );
+      await reload();
+    } catch (err) {
+      setActionError(err.message || 'تعذّر نشر الجريدة الدراسية.');
+    } finally {
+      setPublishLoading(false);
+    }
   };
 
-  // نشر الجريدة للطلاب
-  const handlePublishCatalog = () => {
-    const now = new Date().toLocaleString('ar-JO');
-    setIsPublished(true);
-    setPublishedAt(now);
-    syncCatalogToStorage(true, now, catalogCourses);
-    setFeedbackMsg('📢 تم نشر الجريدة الدراسية رسمياً وتحديث المواعيد في بوابة الطلبة!');
+  // إلغاء نشر الجريدة: PATCH /admin/gazette/unpublish
+  const handleUnpublishCatalog = async () => {
+    setFeedbackMsg('');
+    setActionError('');
+    setPublishLoading(true);
+    try {
+      const res = await api.patch('/admin/gazette/unpublish');
+      setFeedbackMsg(
+        `🔒 ${res.data?.message || 'تم إلغاء نشر الجريدة وإخفاؤها عن الطلبة.'}`
+      );
+      await reload();
+    } catch (err) {
+      setActionError(err.message || 'تعذّر إلغاء نشر الجريدة الدراسية.');
+    } finally {
+      setPublishLoading(false);
+    }
   };
 
-  // إلغاء نشر الجريدة
-  const handleUnpublishCatalog = () => {
-    setIsPublished(false);
-    syncCatalogToStorage(false, publishedAt, catalogCourses);
-    setFeedbackMsg('🔒 تم إلغاء نشر الجريدة الدراسية وإخفاؤها عن حسابات الطلبة.');
+  // إغلاق نافذة الإضافة / التعديل
+  const closeFormModal = () => {
+    if (saving) return;
+    modalSessionRef.current += 1;
+    setIsFormModalOpen(false);
+    setEditingSectionId(null);
+    setEditingSectionDetail(null);
+    setEditLoading(false);
+    setFormError('');
   };
 
-  // فتح نافذة إضافة مادة جديدة
+  // فتح نافذة إضافة شعبة جديدة
   const handleOpenAddModal = () => {
-    setEditingCourseId(null);
+    modalSessionRef.current += 1;
+    setEditingSectionId(null);
+    setEditingSectionDetail(null);
+    setEditLoading(false);
     setFormData(EMPTY_FORM);
     setFormError('');
+    setTimesState({ loading: false, error: '', times: [], availableCount: 0 });
     setIsFormModalOpen(true);
+    loadFormData();
   };
 
-  // فتح نافذة تعديل مادة موجودة (اسم المادة ونوعها ثابتان)
-  const handleOpenEditModal = (course) => {
-    const sessionType = inferCourseType(course.name, course);
-    const dayPattern = detectDayPattern(course.days);
-    const labDay = detectLabDay(course.days);
-    const validSlots =
-      sessionType === 'lab' || dayPattern === 'STT' ? HOURLY_SLOTS : MW_SLOTS;
-    const matchedSlot = validSlots.find((s) => s.value === (course.time || '').trim());
-
-    setEditingCourseId(course.id);
-    setFormData({
-      name: course.name || '',
-      sessionType,
-      doctor: course.doctor || '',
-      dayPattern,
-      labDay,
-      time: matchedSlot ? matchedSlot.value : validSlots[0].value,
-      room: course.room || '',
-    });
+  // فتح نافذة تعديل شعبة موجودة: GET /admin/gazette/sections/:sectionId
+  const handleOpenEditModal = async (row) => {
+    const sessionId = ++modalSessionRef.current;
+    setEditingSectionId(row.id);
+    setEditingSectionDetail(null);
+    setEditLoading(true);
+    setFormData(EMPTY_FORM);
     setFormError('');
+    setTimesState({ loading: false, error: '', times: [], availableCount: 0 });
     setIsFormModalOpen(true);
+
+    try {
+      const [detailRes] = await Promise.all([
+        api.get(`/admin/gazette/sections/${row.id}`),
+        loadFormData(),
+      ]);
+
+      if (modalSessionRef.current !== sessionId) return;
+
+      const sec = detailRes.data?.section;
+      if (!sec) {
+        setFormError('تعذّر قراءة بيانات الشعبة.');
+        setEditLoading(false);
+        return;
+      }
+
+      setEditingSectionDetail(sec);
+      setFormData({
+        courseId: String(sec.course.courseId),
+        instructorId:
+          sec.instructorId !== null && sec.instructorId !== undefined
+            ? String(sec.instructorId)
+            : '',
+        roomId: String(sec.roomId),
+        daysKey: makeDaysKey(sec.days),
+        start: sec.start || '',
+      });
+      setEditLoading(false);
+    } catch (err) {
+      if (modalSessionRef.current !== sessionId) return;
+      setFormError(err.message || 'تعذّر تحميل بيانات الشعبة للتعديل.');
+      setEditLoading(false);
+    }
   };
 
-  // تغيير المادة (يعمل في الإضافة فقط؛ ممنوع أثناء التعديل)
-  const handleCourseChange = (selectedName) => {
-    if (editingCourseId !== null) return;
-    setFormError('');
-    const matchedOption = courseOptions.find((opt) => opt.name === selectedName);
-    const nextType = matchedOption
-      ? matchedOption.type
-      : inferCourseType(selectedName);
-
-    setFormData((prev) => {
-      const nextSlots =
-        nextType === 'lab' || prev.dayPattern === 'STT' ? HOURLY_SLOTS : MW_SLOTS;
-      const stillValid = nextSlots.some((s) => s.value === prev.time);
-
-      return {
-        ...prev,
-        name: selectedName,
-        sessionType: nextType,
-        time: stillValid ? prev.time : nextSlots[0].value,
-      };
-    });
-  };
-
-  // تبديل نمط الأيام للمحاضرة (ح ث خ / ن ر) مع ضبط الأوقات تلقائياً
-  const handleDayPatternChange = (nextPattern) => {
-    setFormError('');
-    setFormData((prev) => {
-      const nextSlots = nextPattern === 'STT' ? HOURLY_SLOTS : MW_SLOTS;
-      const stillValid = nextSlots.some((s) => s.value === prev.time);
-      return {
-        ...prev,
-        dayPattern: nextPattern,
-        time: stillValid ? prev.time : nextSlots[0].value,
-      };
-    });
-  };
-
-  // اختيار يوم المختبر (الأحد أو الثلاثاء أو الخميس)
-  const handleLabDayChange = (nextLabDay) => {
+  // تغيير المادة (في وضع الإضافة فقط)
+  const handleCourseChange = (selectedCourseId) => {
+    if (editingSectionId !== null) return;
     setFormError('');
     setFormData((prev) => ({
       ...prev,
-      labDay: nextLabDay,
+      courseId: selectedCourseId,
+      daysKey: '',
+      start: '',
     }));
   };
 
-  // حفظ المادة (إضافة أو تعديل) مع تثبيت الاسم والنوع عند التعديل والتحقق من التعارض
+  // تبديل نمط الأيام / يوم المختبر
+  const handleSelectDayGroup = (group) => {
+    setFormError('');
+    const sameStartAvail = group.slots.find(
+      (s) => s.start === formData.start && s.available
+    );
+    const firstAvail = sameStartAvail || group.slots.find((s) => s.available);
+    setFormData((prev) => ({
+      ...prev,
+      daysKey: group.daysKey,
+      start: firstAvail ? firstAvail.start : '',
+    }));
+  };
+
+  // حفظ الشعبة (POST للإضافة أو PATCH للتعديل)
   const handleSaveCourse = async (e) => {
     e.preventDefault();
     setFormError('');
 
-    const isEditing = editingCourse !== null;
-    const name = isEditing ? editingCourse.name : formData.name.trim();
-    const doctor = formData.doctor.trim();
-    const room = formData.room.trim();
+    if (editLoading || timesState.loading) return;
 
-    if (!name || !doctor || !room) {
+    const isEditing = editingSectionId !== null;
+    if (!formData.courseId || !formData.instructorId || !formData.roomId) {
       setFormError('⚠️ يرجى اختيار المادة والمدرس والقاعة / المختبر.');
       return;
     }
 
-    // منع إسناد مادة جديدة (أو نقل مادة قائمة) لدكتور غير متاح
-    const matchedDoctor = doctors.find((d) => d.name === doctor);
-    const isKeepingCurrentDoctor =
-      isEditing && editingCourse.doctor === doctor;
-
-    if (!isKeepingCurrentDoctor && matchedDoctor && !matchedDoctor.isAvailable) {
+    if (isSelectedInstructorUnavailable) {
       setFormError(
-        `⚠️ لا يمكن إسناد المادة للدكتور (${doctor}) لأن حسابه غير متاح حالياً.`
+        '⚠️ الدكتور المحدد غير متاح حالياً في هذا الفصل؛ يرجى اختيار مدرس متاح.'
       );
       return;
     }
 
-    const matchedOption = courseOptions.find((opt) => opt.name === name);
-    const sessionType = isEditing
-      ? inferCourseType(editingCourse.name, editingCourse)
-      : matchedOption
-      ? matchedOption.type
-      : inferCourseType(name);
-
-    const currentSlots =
-      sessionType === 'lab' || formData.dayPattern === 'STT'
-        ? HOURLY_SLOTS
-        : MW_SLOTS;
-
-    if (!currentSlots.some((s) => s.value === formData.time)) {
-      setFormError('⚠️ يرجى اختيار وقت صحيح من الأوقات المقترحة.');
+    if (!selectedSlot || !selectedSlot.available) {
+      setFormError('⚠️ يرجى اختيار يوم ووقت متاحين بدون تعارض.');
       return;
     }
 
-    const selectedLabDayObj = LAB_DAY_OPTIONS.find(
-      (opt) => opt.key === formData.labDay
-    );
+    setSaving(true);
+    try {
+      const res = isEditing
+        ? await api.patch(`/admin/gazette/sections/${editingSectionId}`, {
+            instructorId: Number(formData.instructorId),
+            roomId: Number(formData.roomId),
+            days: selectedSlot.days,
+            start: selectedSlot.start,
+          })
+        : await api.post('/admin/gazette/sections', {
+            courseId: Number(formData.courseId),
+            instructorId: Number(formData.instructorId),
+            roomId: Number(formData.roomId),
+            days: selectedSlot.days,
+            start: selectedSlot.start,
+          });
 
-    if (sessionType === 'lab' && !selectedLabDayObj) {
-      setFormError('⚠️ يرجى اختيار يوم المختبر (الأحد أو الثلاثاء أو الخميس).');
-      return;
-    }
-
-    const formattedDays =
-      sessionType === 'lab'
-        ? selectedLabDayObj.code
-        : formData.dayPattern === 'MW'
-        ? 'ن ر'
-        : 'ح ث خ';
-
-    const selectedDayCodes = formattedDays.split(/\s+/);
-    const formattedTime = formData.time;
-    const [startStr, endStr] = formattedTime.split('-');
-    const startMins = parseTimeToMinutes(startStr);
-    const endMins = parseTimeToMinutes(endStr);
-
-    if (startMins === null || endMins === null || endMins <= startMins) {
-      setFormError('⚠️ تعذر قراءة الوقت المحدد.');
-      return;
-    }
-
-    // فحص التعارض الزمني للمدرس والقاعة مع جميع المواد (وليس المفلترة فقط)
-    for (const existing of catalogCourses) {
-      if (editingCourseId !== null && existing.id === editingCourseId) continue;
-
-      const existingDays = (existing.days || '').split(/\s+/).filter(Boolean);
-      const hasSharedDay = selectedDayCodes.some((d) => existingDays.includes(d));
-      if (!hasSharedDay) continue;
-
-      const [exStartStr, exEndStr] = (existing.time || '').split('-');
-      const exStart = parseTimeToMinutes(exStartStr);
-      const exEnd = parseTimeToMinutes(exEndStr);
-
-      const isTimeOverlapping =
-        exStart !== null && exEnd !== null && startMins < exEnd && exStart < endMins;
-
-      if (isTimeOverlapping) {
-        if (existing.doctor === doctor) {
-          setFormError(
-            `⚠️ تعارض مدرس: (${doctor}) لديه مادة (${existing.name}) في نفس اليوم والوقت (${existing.time}).`
-          );
-          return;
-        }
-
-        if (existing.room === room) {
-          setFormError(
-            `⚠️ تعارض قاعة: (${room}) محجوزة لمادة (${existing.name}) في نفس اليوم والوقت (${existing.time}).`
-          );
-          return;
-        }
+      setFeedbackMsg(
+        `✅ ${
+          res.data?.message ||
+          (isEditing ? 'تم تعديل الشعبة بنجاح.' : 'تمت إضافة الشعبة بنجاح.')
+        }`
+      );
+      modalSessionRef.current += 1;
+      setIsFormModalOpen(false);
+      setEditingSectionId(null);
+      setEditingSectionDetail(null);
+      await Promise.all([reload(), loadFormData()]);
+    } catch (err) {
+      setFormError(err.message || 'تعذّر حفظ الشعبة على الخادم.');
+      // في حال صار تعارض لحظي (409)، نعيد جلب الأوقات ليظهر السبب فوراً
+      if (err.response?.status === 409) {
+        setTimesReloadKey((k) => k + 1);
       }
+    } finally {
+      setSaving(false);
     }
-
-    const payload = {
-      name,
-      sessionType,
-      doctorId: matchedDoctor?.id ?? editingCourse?.doctorId ?? null,
-      doctor,
-      days: formattedDays,
-      time: formattedTime,
-      room,
-    };
-
-    // TODO: عند تجهيز مسارات حفظ الجريدة في الباك إند، فعّل الطلب التالي:
-    // try {
-    //   if (editingCourseId !== null) {
-    //     await api.patch(`/admin/gazette/${editingCourseId}`, payload);
-    //   } else {
-    //     await api.post('/admin/gazette', payload);
-    //   }
-    // } catch (err) {
-    //   setFormError(err.message || 'تعذر حفظ المادة على الخادم.');
-    //   return;
-    // }
-
-    let updatedCourses;
-    if (editingCourseId !== null) {
-      updatedCourses = catalogCourses.map((c) =>
-        c.id === editingCourseId ? { ...c, ...payload } : c
-      );
-      setFeedbackMsg(`✅ تم تعديل بيانات مادة «${name}» بنجاح.`);
-    } else {
-      const newCourse = { id: Date.now(), ...payload };
-      updatedCourses = [...catalogCourses, newCourse];
-      setFeedbackMsg(`➕ تمت إضافة مادة «${name}» إلى الجريدة الدراسية بنجاح.`);
-    }
-
-    setCatalogCourses(updatedCourses);
-    syncCatalogToStorage(isPublished, publishedAt, updatedCourses);
-    setIsFormModalOpen(false);
-    setEditingCourseId(null);
   };
 
-  // تأكيد حذف مادة من الجريدة
-  const handleConfirmDelete = () => {
-    if (!courseToDelete) return;
-    const updatedCourses = catalogCourses.filter((c) => c.id !== courseToDelete.id);
-    setCatalogCourses(updatedCourses);
-    syncCatalogToStorage(isPublished, publishedAt, updatedCourses);
-    setFeedbackMsg(`🗑️ تم حذف مادة «${courseToDelete.name}» من الجريدة.`);
-    setCourseToDelete(null);
-  };
+  const inlineError = actionError || (data ? error : '');
+  const allSelectionsReady =
+    Boolean(formData.courseId) &&
+    Boolean(formData.instructorId) &&
+    Boolean(formData.roomId);
 
   return (
     <div className="dashboard-layout">
@@ -919,476 +871,786 @@ export default function CourseCatalogAdmin() {
 
           <div className="admin-header-row">
             <div>
-              <h1 className="admin-page-title">🗓️ إدارة وتوليد الجريدة الدراسية (Course Catalog)</h1>
+              <h1 className="admin-page-title">
+                🗓️ إدارة وتوليد الجريدة الدراسية (Course Catalog)
+              </h1>
               <p className="admin-page-subtitle">
-                توليد ومحاكاة المواد والقاعات الدراسية بالذكاء الاصطناعي بناءً على رغبات الطلاب والأنصبة
+                {semesterLabel
+                  ? `إدارة شعب ${semesterLabel} وفحص تعارض القاعات والمدرسين ونشرها للطلبة`
+                  : 'إدارة شعب الفصل القادم وفحص تعارض القاعات والمدرسين ونشرها للطلبة'}
               </p>
             </div>
 
-            <button className="btn-run-ai" onClick={handleRunAiCatalog} disabled={isGenerating}>
-              {isGenerating ? 'جاري التحليل والمحاكاة... ⏳' : '🤖 توليد الجريدة بالـ AI'}
+            <button
+              type="button"
+              className="btn-run-ai"
+              disabled
+              title="مسار توليد الجريدة بالذكاء الاصطناعي غير مضاف في الباك إند بعد"
+              style={{ opacity: 0.65, cursor: 'not-allowed' }}
+            >
+              🤖 توليد الجريدة بالـ AI
             </button>
           </div>
 
-          {/* شريط حالة النشر */}
-          <div className={`cat-status-banner ${isPublished ? 'published' : 'draft'}`}>
-            <div>
-              {isPublished
-                ? `🟢 الحالة: الجريدة منشورة حالياً للطلاب${publishedAt ? ` • وقت النشر: ${publishedAt}` : ''}`
-                : '🟡 الحالة: مسودة غير منشورة (لن تظهر الجريدة للطلاب إلا بعد الضغط على زر النشر)'}
+          {loading && !data ? (
+            <div
+              className="admin-card"
+              style={{ textAlign: 'center', padding: '40px' }}
+            >
+              <p>جاري تحميل الجريدة الدراسية...</p>
             </div>
-            <span>عدد المواد المضافة: {catalogCourses.length}</span>
-          </div>
-
-          {/* رسالة التنبيه والتأكيد */}
-          {feedbackMsg && <div className="cat-feedback-banner">{feedbackMsg}</div>}
-
-          {/* أنيميشن التحميل عند التوليد */}
-          {isGenerating && (
-            <div className="ai-loading-card">
-              <div className="ai-brain-spinner">🤖⚡</div>
-              <h3>جاري محاكاة وتوليد الجريدة الأنسب...</h3>
-              <p>تحليل رغبات 1,240 طالب ومطابقتها مع تفرغ 48 مدرس والقاعات المتاحة لتفادي التعارض بنسبة 100%.</p>
+          ) : error && !data ? (
+            <div
+              className="admin-card"
+              style={{ textAlign: 'center', padding: '40px' }}
+            >
+              <p
+                style={{
+                  color: '#b91c1c',
+                  fontWeight: 600,
+                  marginBottom: '14px',
+                }}
+              >
+                {error}
+              </p>
+              <button
+                type="button"
+                className="btn-publish-catalog"
+                onClick={reload}
+              >
+                إعادة المحاولة
+              </button>
             </div>
-          )}
-
-          {/* عرض نتائج الجريدة */}
-          <div className="admin-card">
-            <div className="card-header-styled">
-              <div>
-                <h3>📋 المواد والجدول الدراسي المخصص للفصل القادم</h3>
-                <span className="card-subtitle">
-                  {catalogGenerated
-                    ? '✨ تم التوليد بنجاح عبر الذكاء الاصطناعي (0 تعارض زمني)'
-                    : 'يمكنك إضافة أو تعديل أو حذف المواد يدوياً قبل النشر'}
-                </span>
+          ) : (
+            <>
+              {/* شريط حالة النشر */}
+              <div
+                className={`cat-status-banner ${
+                  isPublished ? 'published' : 'draft'
+                }`}
+              >
+                <div>
+                  {isPublished
+                    ? `🟢 الحالة: جريدة ${semesterLabel} منشورة حالياً للطلاب`
+                    : sections.length > 0
+                    ? `🟡 الحالة: جريدة ${semesterLabel} مسودة غير منشورة (لن تظهر للطلاب إلا بعد الضغط على زر النشر)`
+                    : `⚪ الحالة: لا توجد شعب مضافة لجريدة ${semesterLabel} حالياً`}
+                </div>
+                <span>عدد الشعب المضافة: {sections.length}</span>
               </div>
 
-              <div className="cat-publish-actions">
-                <button
-                  type="button"
-                  className="btn-add-catalog-course"
-                  onClick={handleOpenAddModal}
-                >
-                  ➕ إضافة مادة
-                </button>
+              {/* رسالة التنبيه والتأكيد */}
+              {feedbackMsg && (
+                <div className="cat-feedback-banner">{feedbackMsg}</div>
+              )}
 
-                {(catalogGenerated || isPublished || catalogCourses.length > 0) && (
-                  <>
+              {inlineError && (
+                <div
+                  role="alert"
+                  style={{
+                    backgroundColor: '#fef2f2',
+                    border: '1px solid #fecaca',
+                    color: '#b91c1c',
+                    padding: '12px 16px',
+                    borderRadius: '10px',
+                    fontSize: '14px',
+                    fontWeight: 600,
+                    marginBottom: '16px',
+                  }}
+                >
+                  ⚠️ {inlineError}
+                </div>
+              )}
+
+              {/* عرض نتائج الجريدة */}
+              <div className="admin-card">
+                <div className="card-header-styled">
+                  <div>
+                    <h3>
+                      📋 المواد والجدول الدراسي المخصص{' '}
+                      {semesterLabel ? `لـ ${semesterLabel}` : 'للفصل القادم'}
+                    </h3>
+                    <span className="card-subtitle">
+                      {isPublished
+                        ? 'الجريدة منشورة حالياً للطلبة — يمكنك إضافة أو تعديل الشعب مباشرة'
+                        : 'يمكنك إضافة أو تعديل الشعب مع فحص التعارض تلقائياً قبل النشر'}
+                    </span>
+                  </div>
+
+                  <div className="cat-publish-actions">
+                    <button
+                      type="button"
+                      className="btn-add-catalog-course"
+                      onClick={handleOpenAddModal}
+                      disabled={publishLoading}
+                    >
+                      ➕ إضافة مادة
+                    </button>
+
                     {!isPublished ? (
                       <button
                         type="button"
                         className="btn-publish-catalog"
+                        disabled={publishLoading || sections.length === 0}
+                        title={
+                          sections.length === 0
+                            ? 'أضف شعبة واحدة على الأقل قبل النشر'
+                            : undefined
+                        }
                         onClick={handlePublishCatalog}
                       >
-                        📢 نشر الجريدة رسمياً للطلاب
+                        {publishLoading
+                          ? 'جاري النشر... ⏳'
+                          : '📢 نشر الجريدة رسمياً للطلاب'}
                       </button>
                     ) : (
                       <button
                         type="button"
                         className="btn-unpublish-catalog"
+                        disabled={publishLoading}
                         onClick={handleUnpublishCatalog}
                       >
-                        🔒 إلغاء النشر (إخفاء عن الطلاب)
+                        {publishLoading
+                          ? 'جاري الإلغاء... ⏳'
+                          : '🔒 إلغاء النشر (إخفاء عن الطلاب)'}
                       </button>
                     )}
-                  </>
-                )}
-              </div>
-            </div>
+                  </div>
+                </div>
 
-            {/* بار البحث المباشر عن مادة أو دكتور داخل الجدول */}
-            <div className="cat-table-search-row">
-              <div className="cat-table-search-box">
-                <span className="cat-table-search-icon" aria-hidden="true">🔍</span>
-                <input
-                  type="text"
-                  className="cat-table-search-input"
-                  placeholder="ابحث باسم المادة أو اسم المدرس..."
-                  value={tableSearch}
-                  onChange={(e) => setTableSearch(e.target.value)}
-                  aria-label="البحث باسم المادة أو اسم المدرس"
-                />
-                {tableSearch && (
-                  <button
-                    type="button"
-                    className="cat-table-search-clear"
-                    onClick={() => setTableSearch('')}
-                    aria-label="مسح البحث"
-                  >
-                    ×
-                  </button>
-                )}
-              </div>
+                {/* بار البحث المباشر داخل الجدول */}
+                <div className="cat-table-search-row">
+                  <div className="cat-table-search-box">
+                    <span className="cat-table-search-icon" aria-hidden="true">
+                      🔍
+                    </span>
+                    <input
+                      type="text"
+                      className="cat-table-search-input"
+                      placeholder="ابحث باسم المادة، الرمز، الشعبة، المدرس، أو القاعة..."
+                      value={tableSearch}
+                      onChange={(e) => setTableSearch(e.target.value)}
+                      aria-label="البحث باسم المادة أو اسم المدرس"
+                    />
+                    {tableSearch && (
+                      <button
+                        type="button"
+                        className="cat-table-search-clear"
+                        onClick={() => setTableSearch('')}
+                        aria-label="مسح البحث"
+                      >
+                        ×
+                      </button>
+                    )}
+                  </div>
 
-              {tableSearch.trim() !== '' && (
-                <span className="cat-search-count">
-                  عرض {filteredCatalogCourses.length} من أصل {catalogCourses.length} مادة
-                </span>
-              )}
-            </div>
+                  {tableSearch.trim() !== '' && (
+                    <span className="cat-search-count">
+                      عرض {filteredSections.length} من أصل {sections.length}{' '}
+                      شعبة
+                    </span>
+                  )}
+                </div>
 
-            <div className="table-responsive">
-              <table className="admin-table">
-                <thead>
-                  <tr>
-                    <th>اسم المادة</th>
-                    <th>النوع</th>
-                    <th>المدرس المقترح</th>
-                    <th>الأيام</th>
-                    <th>الوقت</th>
-                    <th>القاعة</th>
-                    <th>الإجراءات</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {catalogCourses.length === 0 ? (
-                    <tr>
-                      <td colSpan="7" className="cat-empty-row">
-                        لا توجد مواد مضافة في الجريدة حالياً. اضغط على «➕ إضافة مادة» للبدء.
-                      </td>
-                    </tr>
-                  ) : filteredCatalogCourses.length === 0 ? (
-                    <tr>
-                      <td colSpan="7" className="cat-empty-row">
-                        لا توجد نتائج مطابقة للبحث «{tableSearch}».
-                        {' '}
-                        <button
-                          type="button"
-                          className="cat-reset-search-link"
-                          onClick={() => setTableSearch('')}
-                        >
-                          إظهار كل المواد
-                        </button>
-                      </td>
-                    </tr>
-                  ) : (
-                    filteredCatalogCourses.map((c) => {
-                      const labFlag = isCourseLab(c);
-                      return (
-                        <tr key={c.id}>
-                          <td><strong>{c.name}</strong></td>
-                          <td>
-                            <span className={`cat-type-pill ${labFlag ? 'lab' : 'lecture'}`}>
-                              {labFlag ? 'مختبر' : 'محاضرة'}
-                            </span>
-                          </td>
-                          <td>{c.doctor}</td>
-                          <td><span className="days-pill">{formatDaysLabel(c.days)}</span></td>
-                          <td>
-                            <span className="time-tag">
-                              ⏰{' '}
-                              <span dir="ltr" style={{ unicodeBidi: 'isolate' }}>
-                                {c.time}
-                              </span>
-                            </span>
-                          </td>
-                          <td><span className="room-tag">🏛️ {c.room}</span></td>
-                          <td>
-                            <div className="cat-row-actions">
-                              <button
-                                type="button"
-                                className="btn-cat-edit"
-                                onClick={() => handleOpenEditModal(c)}
-                                title="تعديل المادة"
-                              >
-                                ✏️ تعديل
-                              </button>
-                              <button
-                                type="button"
-                                className="btn-cat-delete"
-                                onClick={() => setCourseToDelete(c)}
-                                title="حذف المادة"
-                              >
-                                🗑️ حذف
-                              </button>
-                            </div>
+                <div className="table-responsive">
+                  <table className="admin-table">
+                    <thead>
+                      <tr>
+                        <th>اسم المادة</th>
+                        <th>النوع</th>
+                        <th>المدرس المقترح</th>
+                        <th>الأيام</th>
+                        <th>الوقت</th>
+                        <th>القاعة</th>
+                        <th>الإجراءات</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {sections.length === 0 ? (
+                        <tr>
+                          <td colSpan="7" className="cat-empty-row">
+                            لا توجد شعب مضافة في الجريدة حالياً. اضغط على «➕
+                            إضافة مادة» للبدء.
                           </td>
                         </tr>
-                      );
-                    })
-                  )}
-                </tbody>
-              </table>
-            </div>
+                      ) : filteredSections.length === 0 ? (
+                        <tr>
+                          <td colSpan="7" className="cat-empty-row">
+                            لا توجد نتائج مطابقة للبحث «{tableSearch}».{' '}
+                            <button
+                              type="button"
+                              className="cat-reset-search-link"
+                              onClick={() => setTableSearch('')}
+                            >
+                              إظهار كل المواد
+                            </button>
+                          </td>
+                        </tr>
+                      ) : (
+                        filteredSections.map((c) => {
+                          const labFlag = getCourseIsLab(c);
+                          return (
+                            <tr key={c.id}>
+                              <td>
+                                <strong>{c.name}</strong>
+                                {(c.code || c.section) && (
+                                  <div
+                                    style={{
+                                      fontSize: '12px',
+                                      color: '#64748b',
+                                      marginTop: '2px',
+                                    }}
+                                  >
+                                    {c.code}
+                                    {c.code && c.section ? ' • ' : ''}
+                                    {c.section}
+                                  </div>
+                                )}
+                              </td>
+                              <td>
+                                <span
+                                  className={`cat-type-pill ${
+                                    labFlag ? 'lab' : 'lecture'
+                                  }`}
+                                >
+                                  {labFlag ? 'مختبر' : 'محاضرة'}
+                                </span>
+                              </td>
+                              <td>{c.doctor}</td>
+                              <td>
+                                <span className="days-pill">
+                                  {formatDaysString(c.days)}
+                                </span>
+                              </td>
+                              <td>
+                                <span className="time-tag">
+                                  ⏰{' '}
+                                  <span
+                                    dir="ltr"
+                                    style={{ unicodeBidi: 'isolate' }}
+                                  >
+                                    {c.time}
+                                  </span>
+                                </span>
+                              </td>
+                              <td>
+                                <span className="room-tag">🏛️ {c.room}</span>
+                              </td>
+                              <td>
+                                <div className="cat-row-actions">
+                                  <button
+                                    type="button"
+                                    className="btn-cat-edit"
+                                    onClick={() => handleOpenEditModal(c)}
+                                    title="تعديل الشعبة"
+                                  >
+                                    ✏️ تعديل
+                                  </button>
+                                  <button
+                                    type="button"
+                                    className="btn-cat-delete"
+                                    disabled
+                                    title="مسار حذف الشعبة غير مضاف في الباك إند بعد"
+                                    style={{
+                                      opacity: 0.55,
+                                      cursor: 'not-allowed',
+                                    }}
+                                  >
+                                    🗑️ حذف
+                                  </button>
+                                </div>
+                              </td>
+                            </tr>
+                          );
+                        })
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </>
+          )}
 
-          </div>
-
-          {/* نافذة إضافة أو تعديل مادة */}
+          {/* نافذة إضافة أو تعديل شعبة */}
           {isFormModalOpen && (
-            <div className="cat-modal-overlay" onClick={() => setIsFormModalOpen(false)}>
-              <div className="cat-modal-box" onClick={(e) => e.stopPropagation()}>
+            <div className="cat-modal-overlay" onClick={closeFormModal}>
+              <div
+                className="cat-modal-box"
+                onClick={(e) => e.stopPropagation()}
+              >
                 <div className="cat-modal-header">
                   <div>
-                    <h3>{editingCourseId !== null ? '✏️ تعديل بيانات المادة' : '➕ إضافة مادة جديدة للجريدة'}</h3>
+                    <h3>
+                      {editingSectionId !== null
+                        ? `✏️ تعديل بيانات الشعبة${
+                            editingSectionDetail?.number
+                              ? ` (شعبة ${editingSectionDetail.number})`
+                              : ''
+                          }`
+                        : '➕ إضافة مادة جديدة للجريدة'}
+                    </h3>
                     <p>
-                      {editingCourseId !== null
-                        ? 'اسم المادة ونوعها ثابتان؛ يمكنك تعديل المدرس والقاعة والأيام والوقت فقط'
-                        : 'اختر المادة وسيفتح تلقائياً خيار المحاضرة أو المختبر مع الأيام والأوقات المناسبة'}
+                      {editingSectionId !== null
+                        ? 'المادة ورقم الشعبة ثابتان؛ يمكنك تعديل المدرس والقاعة والأيام والوقت فقط'
+                        : 'اختر المادة والمدرس والقاعة ليقوم الخادم بفحص التعارض وعرض الأوقات المتاحة تلقائياً'}
                     </p>
                   </div>
                   <button
                     type="button"
                     className="cat-modal-close"
-                    onClick={() => setIsFormModalOpen(false)}
+                    onClick={closeFormModal}
+                    disabled={saving}
                   >
                     ✕
                   </button>
                 </div>
 
-                {formError && <div className="cat-modal-error">{formError}</div>}
+                {formError && (
+                  <div className="cat-modal-error">{formError}</div>
+                )}
 
-                <form onSubmit={handleSaveCourse} className="cat-modal-form">
-                  <div className="cat-form-grid">
-                    {/* اسم المادة: قابل للبحث عند الإضافة، وثابت مع نوعه عند التعديل */}
-                    <div className="cat-form-group cat-full-width">
-                      <div className="cat-course-label-row">
-                        <label htmlFor={editingCourseId !== null ? undefined : 'cat-course-select'}>
-                          اسم المادة
-                        </label>
-                        {hasSelectedCourse && (
-                          <span
-                            className={`cat-auto-type-badge ${
-                              editingCourseId !== null
-                                ? 'locked'
-                                : isLabSelected
-                                ? 'lab'
-                                : 'lecture'
-                            }`}
-                          >
-                            {editingCourseId !== null
-                              ? isLabSelected
-                                ? '🔒 ثابت: مختبر'
-                                : '🔒 ثابت: محاضرة'
-                              : isLabSelected
-                              ? 'تلقائي: مختبر'
-                              : 'تلقائي: محاضرة'}
-                          </span>
-                        )}
-                      </div>
+                {formCatalog.error && !formCatalog.loading && (
+                  <div
+                    className="cat-modal-error"
+                    style={{
+                      display: 'flex',
+                      justifyContent: 'space-between',
+                      alignItems: 'center',
+                      gap: '10px',
+                    }}
+                  >
+                    <span>⚠️ {formCatalog.error}</span>
+                    <button
+                      type="button"
+                      className="cat-reset-search-link"
+                      onClick={loadFormData}
+                    >
+                      إعادة المحاولة
+                    </button>
+                  </div>
+                )}
 
-                      {editingCourseId !== null ? (
-                        <div
-                          className="cat-locked-field"
-                          aria-label="اسم المادة ونوعها (ثابت لا يمكن تغييره)"
-                          aria-readonly="true"
-                        >
-                          <span className="cat-locked-field-text">{formData.name}</span>
-                          <span
-                            className={`cat-ss-badge ${
-                              isLabSelected ? 'lab' : 'lecture'
-                            }`}
-                          >
-                            {isLabSelected ? 'مختبر' : 'محاضرة'}
-                          </span>
-                        </div>
-                      ) : (
-                        <SearchableSelect
-                          id="cat-course-select"
-                          value={formData.name}
-                          options={searchableCourseOptions}
-                          placeholder="-- اختر المادة --"
-                          searchPlaceholder="ابحث عن اسم المادة أو مختبر..."
-                          emptyText="لا توجد مادة مطابقة لبحثك"
-                          onChange={handleCourseChange}
-                        />
-                      )}
-                    </div>
-
-                    {/* اختيار المدرس مع بار بحث داخلي (المتاحون فقط من الباك إند) */}
-                    <div className="cat-form-group">
-                      <label htmlFor="cat-doctor-select">المدرس</label>
-                      <SearchableSelect
-                        id="cat-doctor-select"
-                        value={formData.doctor}
-                        options={searchableDoctorOptions}
-                        placeholder="-- اختر المدرس --"
-                        searchPlaceholder="ابحث باسم المدرس..."
-                        emptyText="لا يوجد مدرس مطابق لبحثك"
-                        onChange={(selectedDoctor) => {
-                          setFormError('');
-                          setFormData((prev) => ({ ...prev, doctor: selectedDoctor }));
-                        }}
-                      />
-                      {isSelectedDoctorUnavailable && (
-                        <small
-                          style={{
-                            display: 'block',
-                            marginTop: '6px',
-                            padding: '6px 10px',
-                            borderRadius: '8px',
-                            background: '#fffbeb',
-                            border: '1px solid #fcd34d',
-                            color: '#92400e',
-                            fontSize: '12px',
-                            fontWeight: 700,
-                          }}
-                        >
-                          هذا الدكتور معطّل أو غير متاح حالياً؛ يُفضّل اختيار مدرس متاح.
-                        </small>
-                      )}
-                    </div>
-
-                    {/* القاعة / المختبر كـ Listbox */}
-                    <div className="cat-form-group">
-                      <label htmlFor="cat-room-select">القاعة / المختبر</label>
-                      <select
-                        id="cat-room-select"
-                        className="cat-select"
-                        value={formData.room}
-                        onChange={(e) => {
-                          setFormError('');
-                          setFormData({ ...formData, room: e.target.value });
-                        }}
-                      >
-                        <option value="" disabled>
-                          -- اختر القاعة / المختبر --
-                        </option>
-                        <optgroup label="القاعات الدراسية">
-                          {hallRoomOptions.map((room) => (
-                            <option key={room.name} value={room.name}>
-                              {room.name}
-                            </option>
-                          ))}
-                        </optgroup>
-                        <optgroup label="المختبرات">
-                          {labRoomOptions.map((room) => (
-                            <option key={room.name} value={room.name}>
-                              {room.name}
-                            </option>
-                          ))}
-                        </optgroup>
-                      </select>
-                    </div>
-
-                    {/* الأيام والأوقات تظهر تلقائياً بناءً على المادة المختارة */}
-                    {!hasSelectedCourse ? (
+                {editLoading ? (
+                  <div
+                    className="cat-await-course-box"
+                    style={{ margin: '20px 0', textAlign: 'center' }}
+                  >
+                    جاري تحميل بيانات الشعبة... ⏳
+                  </div>
+                ) : (
+                  <form onSubmit={handleSaveCourse} className="cat-modal-form">
+                    <div className="cat-form-grid">
+                      {/* اسم المادة */}
                       <div className="cat-form-group cat-full-width">
-                        <div className="cat-await-course-box">
-                          اختر المادة من القائمة أعلاه وسيحدد النظام تلقائياً إن كانت <strong>محاضرة</strong> أو <strong>مختبر</strong> مع عرض الأيام والأوقات المقترحة المناسبة.
-                        </div>
-                      </div>
-                    ) : (
-                      <>
-                        <div className="cat-form-group cat-full-width">
-                          <label>{isLabSelected ? 'يوم المختبر' : 'أيام المحاضرة'}</label>
-
-                          {isLabSelected ? (
-                            <div
-                              className="cat-lab-day-options"
-                              role="radiogroup"
-                              aria-label="اختيار يوم المختبر"
+                        <div className="cat-course-label-row">
+                          <label
+                            htmlFor={
+                              editingSectionId !== null
+                                ? undefined
+                                : 'cat-course-select'
+                            }
+                          >
+                            اسم المادة
+                          </label>
+                          {hasSelectedCourse && (
+                            <span
+                              className={`cat-auto-type-badge ${
+                                editingSectionId !== null
+                                  ? 'locked'
+                                  : isLabSelected
+                                  ? 'lab'
+                                  : 'lecture'
+                              }`}
                             >
-                              {LAB_DAY_OPTIONS.map((dayOpt) => {
-                                const active = formData.labDay === dayOpt.key;
-                                return (
-                                  <button
-                                    key={dayOpt.key}
-                                    type="button"
-                                    role="radio"
-                                    aria-checked={active}
-                                    className={`cat-pattern-card ${active ? 'active' : ''}`}
-                                    onClick={() => handleLabDayChange(dayOpt.key)}
-                                  >
-                                    <strong>{dayOpt.label}</strong>
-                                    <span>مدة المختبر: ساعة واحدة</span>
-                                  </button>
-                                );
-                              })}
-                            </div>
-                          ) : (
-                            <div className="cat-day-patterns">
-                              {DAY_PATTERNS.map((pattern) => {
-                                const active = formData.dayPattern === pattern.key;
-                                return (
-                                  <button
-                                    key={pattern.key}
-                                    type="button"
-                                    className={`cat-pattern-card ${active ? 'active' : ''}`}
-                                    onClick={() => handleDayPatternChange(pattern.key)}
-                                  >
-                                    <strong>{pattern.label}</strong>
-                                    <span>مدة المحاضرة: {pattern.durationLabel}</span>
-                                  </button>
-                                );
-                              })}
-                            </div>
+                              {editingSectionId !== null
+                                ? isLabSelected
+                                  ? '🔒 ثابت: مختبر'
+                                  : '🔒 ثابت: محاضرة'
+                                : isLabSelected
+                                ? 'تلقائي: مختبر'
+                                : 'تلقائي: محاضرة'}
+                            </span>
                           )}
                         </div>
 
-                        <div className="cat-form-group cat-full-width">
-                          <div className="cat-slots-header">
-                            <label>الأوقات المقترحة</label>
-                            <span className="cat-duration-badge">
-                              {isLabSelected || formData.dayPattern === 'STT'
-                                ? 'ساعة واحدة'
-                                : 'ساعة ونصف'}
+                        {editingSectionId !== null ? (
+                          <div
+                            className="cat-locked-field"
+                            aria-label="اسم المادة ونوعها (ثابت لا يمكن تغييره)"
+                            aria-readonly="true"
+                          >
+                            <span className="cat-locked-field-text">
+                              {selectedCourseObj
+                                ? `${selectedCourseObj.name} (${selectedCourseObj.code})${
+                                    editingSectionDetail?.number
+                                      ? ` • شعبة ${editingSectionDetail.number}`
+                                      : ''
+                                  }`
+                                : '—'}
+                            </span>
+                            <span
+                              className={`cat-ss-badge ${
+                                isLabSelected ? 'lab' : 'lecture'
+                              }`}
+                            >
+                              {isLabSelected ? 'مختبر' : 'محاضرة'}
                             </span>
                           </div>
-                          <div className="cat-slots-grid">
-                            {activeSlots.map((slot) => {
-                              const active = formData.time === slot.value;
-                              return (
-                                <button
-                                  key={slot.value}
-                                  type="button"
-                                  className={`cat-slot-btn ${active ? 'active' : ''}`}
-                                  onClick={() => {
-                                    setFormError('');
-                                    setFormData({ ...formData, time: slot.value });
-                                  }}
+                        ) : (
+                          <>
+                            <SearchableSelect
+                              id="cat-course-select"
+                              value={formData.courseId}
+                              options={searchableCourseOptions}
+                              placeholder={
+                                formCatalog.loading && !formCatalog.loaded
+                                  ? 'جاري تحميل المواد...'
+                                  : '-- اختر المادة --'
+                              }
+                              searchPlaceholder="ابحث باسم المادة أو رمزها..."
+                              emptyText="لا توجد مادة مطابقة لبحثك"
+                              disabled={
+                                formCatalog.loading && !formCatalog.loaded
+                              }
+                              onChange={handleCourseChange}
+                            />
+                            {selectedCourseObj && (
+                              <small
+                                style={{
+                                  display: 'block',
+                                  marginTop: '6px',
+                                  color: '#475569',
+                                  fontSize: '12px',
+                                  fontWeight: 600,
+                                }}
+                              >
+                                سيتم إنشاء:{' '}
+                                <strong>
+                                  شعبة {selectedCourseObj.nextSectionNumber}
+                                </strong>{' '}
+                                • {selectedCourseObj.hours} ساعات • عدد الشعب
+                                الحالية: {selectedCourseObj.sectionsCount}
+                              </small>
+                            )}
+                          </>
+                        )}
+                      </div>
+
+                      {/* اختيار المدرس (المتاحون من الباك إند) */}
+                      <div className="cat-form-group">
+                        <label htmlFor="cat-doctor-select">المدرس</label>
+                        <SearchableSelect
+                          id="cat-doctor-select"
+                          value={formData.instructorId}
+                          options={searchableDoctorOptions}
+                          placeholder={
+                            formCatalog.loading && !formCatalog.loaded
+                              ? 'جاري تحميل المدرسين...'
+                              : '-- اختر المدرس --'
+                          }
+                          searchPlaceholder="ابحث باسم المدرس أو القسم..."
+                          emptyText="لا يوجد مدرس مطابق لبحثك"
+                          disabled={formCatalog.loading && !formCatalog.loaded}
+                          onChange={(selectedDoctorId) => {
+                            setFormError('');
+                            setFormData((prev) => ({
+                              ...prev,
+                              instructorId: selectedDoctorId,
+                            }));
+                          }}
+                        />
+                        {isSelectedInstructorUnavailable && (
+                          <small
+                            style={{
+                              display: 'block',
+                              marginTop: '6px',
+                              padding: '6px 10px',
+                              borderRadius: '8px',
+                              background: '#fffbeb',
+                              border: '1px solid #fcd34d',
+                              color: '#92400e',
+                              fontSize: '12px',
+                              fontWeight: 700,
+                            }}
+                          >
+                            هذا الدكتور غير متاح حالياً في هذا الفصل؛ يرجى اختيار
+                            مدرس متاح لحفظ التعديلات.
+                          </small>
+                        )}
+                      </div>
+
+                      {/* القاعة / المختبر */}
+                      <div className="cat-form-group">
+                        <label htmlFor="cat-room-select">القاعة / المختبر</label>
+                        <select
+                          id="cat-room-select"
+                          className="cat-select"
+                          value={formData.roomId}
+                          disabled={formCatalog.loading && !formCatalog.loaded}
+                          onChange={(e) => {
+                            setFormError('');
+                            setFormData((prev) => ({
+                              ...prev,
+                              roomId: e.target.value,
+                            }));
+                          }}
+                        >
+                          <option value="" disabled>
+                            {formCatalog.loading && !formCatalog.loaded
+                              ? 'جاري تحميل القاعات...'
+                              : '-- اختر القاعة / المختبر --'}
+                          </option>
+                          {hallRoomOptions.length > 0 && (
+                            <optgroup label="القاعات الدراسية">
+                              {hallRoomOptions.map((room) => (
+                                <option
+                                  key={room.roomId}
+                                  value={String(room.roomId)}
                                 >
-                                  {slot.label}
-                                </button>
-                              );
-                            })}
+                                  {room.name}
+                                  {room.capacity
+                                    ? ` (السعة: ${room.capacity})`
+                                    : ''}
+                                </option>
+                              ))}
+                            </optgroup>
+                          )}
+                          {labRoomOptions.length > 0 && (
+                            <optgroup label="المختبرات">
+                              {labRoomOptions.map((room) => (
+                                <option
+                                  key={room.roomId}
+                                  value={String(room.roomId)}
+                                >
+                                  {room.name}
+                                  {room.capacity
+                                    ? ` (السعة: ${room.capacity})`
+                                    : ''}
+                                </option>
+                              ))}
+                            </optgroup>
+                          )}
+                        </select>
+                      </div>
+
+                      {/* الأيام والأوقات من الباك إند مع فحص التعارض الحقيقي */}
+                      {!hasSelectedCourse ? (
+                        <div className="cat-form-group cat-full-width">
+                          <div className="cat-await-course-box">
+                            اختر <strong>المادة</strong> ثم{' '}
+                            <strong>المدرس</strong> و<strong>القاعة / المختبر</strong>{' '}
+                            لعرض الأيام والأوقات المتاحة وفحص التعارض تلقائياً.
                           </div>
                         </div>
-                      </>
-                    )}
-                  </div>
+                      ) : isSelectedInstructorUnavailable ? (
+                        <div className="cat-form-group cat-full-width">
+                          <div className="cat-await-course-box">
+                            اختر مدرساً متاحاً أولاً لعرض الأوقات وفحص التعارض
+                            مع جدول المدرس والقاعة.
+                          </div>
+                        </div>
+                      ) : !allSelectionsReady ? (
+                        <div className="cat-form-group cat-full-width">
+                          <div className="cat-await-course-box">
+                            تم تحديد المادة (
+                            <strong>{isLabSelected ? 'مختبر' : 'محاضرة'}</strong>
+                            ). اختر <strong>المدرس</strong> و
+                            <strong>القاعة / المختبر</strong> لجلب الأوقات
+                            المتاحة وفحص التعارض من الخادم.
+                          </div>
+                        </div>
+                      ) : timesState.loading ? (
+                        <div className="cat-form-group cat-full-width">
+                          <div className="cat-await-course-box">
+                            جاري فحص التعارض وتحميل الأوقات المتاحة... ⏳
+                          </div>
+                        </div>
+                      ) : timesState.error ? (
+                        <div className="cat-form-group cat-full-width">
+                          <div
+                            className="cat-modal-error"
+                            style={{
+                              display: 'flex',
+                              justifyContent: 'space-between',
+                              alignItems: 'center',
+                              gap: '10px',
+                            }}
+                          >
+                            <span>⚠️ {timesState.error}</span>
+                            <button
+                              type="button"
+                              className="cat-reset-search-link"
+                              onClick={() => setTimesReloadKey((k) => k + 1)}
+                            >
+                              إعادة المحاولة
+                            </button>
+                          </div>
+                        </div>
+                      ) : dayGroups.length === 0 ? (
+                        <div className="cat-form-group cat-full-width">
+                          <div className="cat-await-course-box">
+                            لا توجد أوقات معرفة لهذه المادة في النظام.
+                          </div>
+                        </div>
+                      ) : (
+                        <>
+                          <div className="cat-form-group cat-full-width">
+                            <label>
+                              {isLabSelected ? 'يوم المختبر' : 'أيام المحاضرة'}
+                            </label>
+                            <div
+                              className={
+                                isLabSelected
+                                  ? 'cat-lab-day-options'
+                                  : 'cat-day-patterns'
+                              }
+                            >
+                              {dayGroups.map((group) => {
+                                const active =
+                                  activeDayGroup?.daysKey === group.daysKey;
+                                return (
+                                  <button
+                                    key={group.daysKey}
+                                    type="button"
+                                    className={`cat-pattern-card ${
+                                      active ? 'active' : ''
+                                    }`}
+                                    onClick={() => handleSelectDayGroup(group)}
+                                  >
+                                    <strong>{group.daysLabel}</strong>
+                                    <span>
+                                      {group.durationLabel
+                                        ? `${group.durationLabel} • `
+                                        : ''}
+                                      متاح: {group.availableCount} /{' '}
+                                      {group.slots.length}
+                                    </span>
+                                  </button>
+                                );
+                              })}
+                            </div>
+                          </div>
 
-                  <div className="cat-modal-footer">
-                    <button type="submit" className="btn-cat-save">
-                      {editingCourseId !== null ? '💾 حفظ التعديلات' : '➕ إضافة إلى الجريدة'}
-                    </button>
-                    <button
-                      type="button"
-                      className="btn-cat-cancel"
-                      onClick={() => setIsFormModalOpen(false)}
-                    >
-                      إلغاء
-                    </button>
-                  </div>
-                </form>
-              </div>
-            </div>
-          )}
+                          {activeDayGroup && (
+                            <div className="cat-form-group cat-full-width">
+                              <div className="cat-slots-header">
+                                <label>الأوقات المقترحة</label>
+                                <span className="cat-duration-badge">
+                                  متاح الآن: {activeDayGroup.availableCount} من{' '}
+                                  {activeDayGroup.slots.length}
+                                </span>
+                              </div>
+                              <div className="cat-slots-grid">
+                                {activeDayGroup.slots.map((slot) => {
+                                  const active =
+                                    formData.daysKey ===
+                                      activeDayGroup.daysKey &&
+                                    formData.start === slot.start;
+                                  const label = `${formatTime12Ar(
+                                    slot.start
+                                  )} - ${formatTime12Ar(slot.end)}`;
+                                  const reasonText = Array.isArray(slot.reasons)
+                                    ? slot.reasons.join(' • ')
+                                    : '';
 
-          {/* نافذة تأكيد حذف مادة */}
-          {courseToDelete && (
-            <div className="cat-modal-overlay" onClick={() => setCourseToDelete(null)}>
-              <div className="cat-modal-box cat-confirm-box" onClick={(e) => e.stopPropagation()}>
-                <h3>🗑️ تأكيد حذف المادة</h3>
-                <p>
-                  هل أنت متأكد من حذف مادة <strong>«{courseToDelete.name}»</strong> (
-                  <span dir="ltr" style={{ unicodeBidi: 'isolate' }}>
-                    {courseToDelete.time}
-                  </span>
-                  ) من الجريدة الدراسية؟
-                </p>
-                <div className="cat-modal-footer">
-                  <button type="button" className="btn-cat-confirm-delete" onClick={handleConfirmDelete}>
-                    نعم، احذف المادة
-                  </button>
-                  <button
-                    type="button"
-                    className="btn-cat-cancel"
-                    onClick={() => setCourseToDelete(null)}
-                  >
-                    تراجع
-                  </button>
-                </div>
+                                  return (
+                                    <button
+                                      key={`${activeDayGroup.daysKey}-${slot.start}`}
+                                      type="button"
+                                      disabled={!slot.available}
+                                      title={
+                                        !slot.available
+                                          ? reasonText || 'غير متاح'
+                                          : slot.current
+                                          ? 'الموعد الحالي للشعبة'
+                                          : undefined
+                                      }
+                                      className={`cat-slot-btn ${
+                                        active ? 'active' : ''
+                                      }`}
+                                      style={
+                                        !slot.available
+                                          ? {
+                                              opacity: 0.5,
+                                              cursor: 'not-allowed',
+                                              textDecoration: 'line-through',
+                                              borderColor: '#fecaca',
+                                              backgroundColor: '#fef2f2',
+                                              color: '#991b1b',
+                                            }
+                                          : undefined
+                                      }
+                                      onClick={() => {
+                                        if (!slot.available) return;
+                                        setFormError('');
+                                        setFormData((prev) => ({
+                                          ...prev,
+                                          daysKey: activeDayGroup.daysKey,
+                                          start: slot.start,
+                                        }));
+                                      }}
+                                    >
+                                      {label}
+                                      {slot.current ? ' (الحالي)' : ''}
+                                    </button>
+                                  );
+                                })}
+                              </div>
+
+                              {unavailableInActiveGroup.length > 0 && (
+                                <div
+                                  style={{
+                                    marginTop: '10px',
+                                    padding: '10px 12px',
+                                    borderRadius: '8px',
+                                    backgroundColor: '#fef2f2',
+                                    border: '1px solid #fecaca',
+                                    color: '#991b1b',
+                                    fontSize: '12px',
+                                    display: 'flex',
+                                    flexDirection: 'column',
+                                    gap: '4px',
+                                  }}
+                                >
+                                  <strong>أوقات متعارضة في هذا اليوم:</strong>
+                                  {unavailableInActiveGroup.map((slot) => (
+                                    <span key={`conflict-${slot.start}`}>
+                                      • {formatTime12Ar(slot.start)} -{' '}
+                                      {formatTime12Ar(slot.end)}:{' '}
+                                      {(slot.reasons || []).join('، ')}
+                                    </span>
+                                  ))}
+                                </div>
+                              )}
+                            </div>
+                          )}
+                        </>
+                      )}
+                    </div>
+
+                    <div className="cat-modal-footer">
+                      <button
+                        type="submit"
+                        className="btn-cat-save"
+                        disabled={saving || editLoading || timesState.loading}
+                      >
+                        {saving
+                          ? 'جاري الحفظ... ⏳'
+                          : editingSectionId !== null
+                          ? '💾 حفظ التعديلات'
+                          : '➕ إضافة إلى الجريدة'}
+                      </button>
+                      <button
+                        type="button"
+                        className="btn-cat-cancel"
+                        onClick={closeFormModal}
+                        disabled={saving}
+                      >
+                        إلغاء
+                      </button>
+                    </div>
+                  </form>
+                )}
               </div>
             </div>
           )}

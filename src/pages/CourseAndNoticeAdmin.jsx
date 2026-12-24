@@ -1,162 +1,247 @@
-import React, { useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import Sidebar from '../components/Sidebar';
+import api from '../api/client';
 import './CourseAndNoticeAdmin.css';
-
-const INITIAL_NOTICES = [
-  {
-    id: 1,
-    title: 'ورشة عمل: بناء تطبيقات الويب باستخدام React & Tailwind CSS',
-    location: 'مختبر 3 - كلية تكنولوجيا المعلومات',
-    description: 'ورشة عمل مكثفة مخصصة لطلاب تكنولوجيا المعلومات لبناء واجهات مستخدم حديثة وتطبيقات تفاعلية.',
-    isPinned: true,
-    link: 'https://ahu.edu.jo/workshops/react',
-    linkText: 'التسجيل في الورشة',
-  },
-  {
-    id: 2,
-    title: 'تنبيه هام: بدء فترة السحب والإضافة للفصل الدراسي الحالي',
-    location: 'موقع التسجيل الإلكتروني',
-    description: 'يرجى من جميع الطلبة الالتزام بالمواعيد المحددة في التقويم الأكاديمي لعمليات السحب والإضافة.',
-    isPinned: false,
-    link: '',
-    linkText: '',
-  },
-];
 
 const EMPTY_FORM = {
   title: '',
   location: '',
-  description: '',
+  body: '',
   isPinned: false,
   link: '',
-  linkText: '',
+  linkLabel: '',
 };
 
-export default function CourseAndNoticeAdmin() {
-  const [notices, setNotices] = useState(() => {
-    try {
-      const saved = localStorage.getItem('masar_notices');
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed)) return parsed;
-      }
-    } catch {
-      // تجاهل أي خطأ في قراءة التخزين المحلي
-    }
-    return INITIAL_NOTICES;
-  });
+function getApiErrorMessage(err, fallback) {
+  return (
+    err?.message ||
+    err?.data?.message ||
+    err?.response?.data?.message ||
+    fallback
+  );
+}
 
+function normalizeNotice(n) {
+  return {
+    id: n.id,
+    title: n.title || '',
+    location: n.location || '',
+    body: n.body ?? n.description ?? '',
+    isPinned: Boolean(n.isPinned),
+    link: n.link || '',
+    linkLabel: n.linkLabel ?? n.linkText ?? '',
+    createdAt: n.createdAt || '',
+    updatedAt: n.updatedAt || '',
+  };
+}
+
+export default function CourseAndNoticeAdmin() {
+  const [notices, setNotices] = useState([]);
   const [formData, setFormData] = useState(EMPTY_FORM);
   const [editingId, setEditingId] = useState(null);
 
-  const syncNoticesToStorage = (updatedList) => {
-    try {
-      localStorage.setItem('masar_notices', JSON.stringify(updatedList));
-    } catch {
-      // تجاهل أي خطأ في الكتابة للتخزين المحلي
-    }
-  };
+  const [isLoading, setIsLoading] = useState(true);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [deletingId, setDeletingId] = useState(null);
+  const [feedbackMsg, setFeedbackMsg] = useState('');
+  const [errorMsg, setErrorMsg] = useState('');
 
-  // التعامل مع مدخلات النموذج
+  const fetchNotices = useCallback(async () => {
+    setIsLoading(true);
+    setErrorMsg('');
+    try {
+      const { data } = await api.get('/announcements');
+      const list = Array.isArray(data) ? data.map(normalizeNotice) : [];
+      setNotices(list);
+    } catch (err) {
+      setErrorMsg(
+        getApiErrorMessage(err, 'تعذّر تحميل الإعلانات، حاول مرة أخرى.')
+      );
+    } finally {
+      setIsLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    fetchNotices();
+  }, [fetchNotices]);
+
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target;
-    setFormData((prev) => ({
-      ...prev,
-      [name]: type === 'checkbox' ? checked : value,
-    }));
+    setFormData((prev) => {
+      const next = {
+        ...prev,
+        [name]: type === 'checkbox' ? checked : value,
+      };
+      if (name === 'link' && !value.trim()) {
+        next.linkLabel = '';
+      }
+      return next;
+    });
   };
 
-  // حفظ أو تحديث الإعلان
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!formData.title.trim() || !formData.description.trim()) {
-      alert('يرجى تعبئة الحقول الأساسية: عنوان الإعلان والتفاصيل.');
+    if (isSubmitting) return;
+
+    const title = formData.title.trim();
+    const body = formData.body.trim();
+    if (!title || !body) {
+      setErrorMsg('يرجى تعبئة الحقول الأساسية: عنوان الإعلان والتفاصيل.');
       return;
     }
 
     const cleanedLink = formData.link.trim();
-    const cleanedLinkText = cleanedLink
-      ? formData.linkText.trim() || 'فتح الرابط'
-      : '';
+    const cleanedLinkLabel = cleanedLink
+      ? formData.linkLabel.trim() || 'فتح الرابط'
+      : null;
 
-    const normalizedNotice = {
-      title: formData.title.trim(),
-      location: formData.location.trim(),
-      description: formData.description.trim(),
-      isPinned: formData.isPinned,
-      link: cleanedLink,
-      linkText: cleanedLinkText,
+    const payload = {
+      title,
+      location: formData.location.trim() || null,
+      body,
+      isPinned: Boolean(formData.isPinned),
+      link: cleanedLink || null,
+      linkLabel: cleanedLinkLabel,
     };
 
-    let updatedNotices;
-    if (editingId) {
-      updatedNotices = notices.map((n) =>
-        n.id === editingId ? { ...normalizedNotice, id: editingId } : n
-      );
-      setEditingId(null);
-    } else {
-      const newNotice = {
-        ...normalizedNotice,
-        id: Date.now(),
-      };
-      updatedNotices = [newNotice, ...notices];
-    }
+    setIsSubmitting(true);
+    setFeedbackMsg('');
+    setErrorMsg('');
 
-    setNotices(updatedNotices);
-    syncNoticesToStorage(updatedNotices);
-    setFormData(EMPTY_FORM);
+    try {
+      if (editingId) {
+        // إذا كان الراوتر عندك يستخدم PUT بدلاً من PATCH غيّرها إلى api.put
+        const { data } = await api.patch(`/announcements/${editingId}`, payload);
+        const updated = normalizeNotice(data);
+        setNotices((prev) =>
+          prev.map((n) => (n.id === editingId ? updated : n))
+        );
+        setEditingId(null);
+        setFormData(EMPTY_FORM);
+        setFeedbackMsg('تم تحديث الإعلان بنجاح.');
+      } else {
+        const { data } = await api.post('/announcements', payload);
+        const created = normalizeNotice(data);
+        setNotices((prev) => [created, ...prev]);
+        setFormData(EMPTY_FORM);
+        setFeedbackMsg('تم نشر الإعلان بنجاح.');
+      }
+      await fetchNotices();
+    } catch (err) {
+      setErrorMsg(
+        getApiErrorMessage(
+          err,
+          editingId ? 'تعذّر تحديث الإعلان.' : 'تعذّر نشر الإعلان.'
+        )
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
-  // تعديل إعلان
   const handleEdit = (notice) => {
+    setErrorMsg('');
+    setFeedbackMsg('');
     setFormData({
       title: notice.title || '',
       location: notice.location || '',
-      description: notice.description || '',
+      body: notice.body || '',
       isPinned: Boolean(notice.isPinned),
       link: notice.link || '',
-      linkText: notice.linkText || '',
+      linkLabel: notice.linkLabel || '',
     });
     setEditingId(notice.id);
   };
 
-  // حذف إعلان
-  const handleDelete = (id) => {
-    if (window.confirm('هل أنت متأكد من حذف هذا الإعلان؟')) {
-      const updatedNotices = notices.filter((n) => n.id !== id);
-      setNotices(updatedNotices);
-      syncNoticesToStorage(updatedNotices);
+  const handleCancelEdit = () => {
+    setEditingId(null);
+    setFormData(EMPTY_FORM);
+    setErrorMsg('');
+  };
+
+  const handleDelete = async (id) => {
+    if (deletingId) return;
+    if (!window.confirm('هل أنت متأكد من حذف هذا الإعلان؟')) return;
+
+    setDeletingId(id);
+    setFeedbackMsg('');
+    setErrorMsg('');
+
+    try {
+      const { data } = await api.delete(`/announcements/${id}`);
+      setNotices((prev) => prev.filter((n) => n.id !== id));
       if (editingId === id) {
         setEditingId(null);
         setFormData(EMPTY_FORM);
       }
+      setFeedbackMsg(data?.message || 'تم حذف الإعلان.');
+    } catch (err) {
+      setErrorMsg(getApiErrorMessage(err, 'تعذّر حذف الإعلان.'));
+    } finally {
+      setDeletingId(null);
     }
   };
 
   return (
-    <div className="dashboard-layout">
+    <div className="dashboard-layout" dir="rtl">
       <Sidebar userRole="admin" />
 
-      <main className="main-content-area">
+      <main className="main-content-area" dir="rtl">
         <div className="admin-notices-container">
-
           <div className="page-header-admin">
             <h2>📢 لوحة إدارة الإعلانات والورشات الأكاديمية</h2>
-            <p>إضافة وإدارة الإعلانات، الورشات، والتنبيهات الموجهة لطلبة الكلية في منصة مسار</p>
+            <p>
+              إضافة وإدارة الإعلانات، الورشات، والتنبيهات الموجهة لطلبة الكلية في منصة مسار
+            </p>
           </div>
 
-          <div className="admin-notices-grid">
+          {feedbackMsg && (
+            <div className="hb-feedback-banner" role="status">
+              {feedbackMsg}
+            </div>
+          )}
 
+          {errorMsg && (
+            <div
+              className="hb-feedback-banner"
+              role="alert"
+              style={{
+                background: '#fef2f2',
+                color: '#b91c1c',
+                borderColor: '#fecaca',
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                gap: '12px',
+              }}
+            >
+              <span>{errorMsg}</span>
+              {notices.length === 0 && !isLoading && (
+                <button
+                  type="button"
+                  className="cancel-btn"
+                  onClick={fetchNotices}
+                >
+                  إعادة المحاولة
+                </button>
+              )}
+            </div>
+          )}
+
+          <div className="admin-notices-grid">
             {/* نموذج الإضافة / التعديل */}
             <div className="admin-card notice-form-card">
               <h3>{editingId ? '✏️ تعديل الإعلان' : '➕ إضافة إعلان / ورشة جديدة'}</h3>
 
               <form onSubmit={handleSubmit} className="notice-form">
                 <div className="form-group">
-                  <label>عنوان الإعلان / الورشة *</label>
+                  <label htmlFor="notice-title">عنوان الإعلان / الورشة *</label>
                   <input
+                    id="notice-title"
                     type="text"
                     name="title"
+                    maxLength={150}
                     value={formData.title}
                     onChange={handleChange}
                     placeholder="مثال: ورشة الذكاء الاصطناعي وتطبيقاته"
@@ -165,8 +250,9 @@ export default function CourseAndNoticeAdmin() {
                 </div>
 
                 <div className="form-group">
-                  <label>المكان</label>
+                  <label htmlFor="notice-location">المكان</label>
                   <input
+                    id="notice-location"
                     type="text"
                     name="location"
                     value={formData.location}
@@ -176,22 +262,23 @@ export default function CourseAndNoticeAdmin() {
                 </div>
 
                 <div className="form-group">
-                  <label>تفاصيل الإعلان *</label>
+                  <label htmlFor="notice-body">تفاصيل الإعلان *</label>
                   <textarea
-                    name="description"
+                    id="notice-body"
+                    name="body"
                     rows="4"
-                    value={formData.description}
+                    value={formData.body}
                     onChange={handleChange}
                     placeholder="اكتب تفاصيل الإعلان وشروط المشاركة..."
                     required
-                  ></textarea>
+                  />
                 </div>
 
-                {/* حقل الرابط + النص المكتوب على زر الرابط */}
                 <div className="form-row">
                   <div className="form-group">
-                    <label>الرابط (إن وجد)</label>
+                    <label htmlFor="notice-link">الرابط (إن وجد)</label>
                     <input
+                      id="notice-link"
                       type="url"
                       name="link"
                       value={formData.link}
@@ -202,11 +289,12 @@ export default function CourseAndNoticeAdmin() {
                   </div>
 
                   <div className="form-group">
-                    <label>النص المكتوب على زر الرابط</label>
+                    <label htmlFor="notice-link-label">النص المكتوب على زر الرابط</label>
                     <input
+                      id="notice-link-label"
                       type="text"
-                      name="linkText"
-                      value={formData.linkText}
+                      name="linkLabel"
+                      value={formData.linkLabel}
                       onChange={handleChange}
                       placeholder="مثال: سجل الآن / فتح الرابط"
                       disabled={!formData.link.trim()}
@@ -222,21 +310,29 @@ export default function CourseAndNoticeAdmin() {
                     checked={formData.isPinned}
                     onChange={handleChange}
                   />
-                  <label htmlFor="isPinned">📌 تثبيت هذا الإعلان في أعلى صفحة الطلاب</label>
+                  <label htmlFor="isPinned">
+                    📌 تثبيت هذا الإعلان في أعلى صفحة الطلاب
+                  </label>
                 </div>
 
                 <div className="form-actions">
-                  <button type="submit" className="save-notice-btn">
-                    {editingId ? 'حفظ التعديلات' : 'نشر الإعلان فوراً 🚀'}
+                  <button
+                    type="submit"
+                    className="save-notice-btn"
+                    disabled={isSubmitting}
+                  >
+                    {isSubmitting
+                      ? 'جاري الحفظ...'
+                      : editingId
+                      ? 'حفظ التعديلات'
+                      : 'نشر الإعلان فوراً 🚀'}
                   </button>
                   {editingId && (
                     <button
                       type="button"
                       className="cancel-btn"
-                      onClick={() => {
-                        setEditingId(null);
-                        setFormData(EMPTY_FORM);
-                      }}
+                      onClick={handleCancelEdit}
+                      disabled={isSubmitting}
                     >
                       إلغاء
                     </button>
@@ -249,44 +345,68 @@ export default function CourseAndNoticeAdmin() {
             <div className="admin-card notice-list-card">
               <h3>📋 الإعلانات المنشورة حالياً ({notices.length})</h3>
 
-              <div className="notices-admin-list">
-                {notices.map((n) => (
-                  <div key={n.id} className={`admin-notice-item ${n.isPinned ? 'pinned-item' : ''}`}>
-                    {n.isPinned && (
+              {isLoading ? (
+                <p className="notice-desc">جاري تحميل الإعلانات...</p>
+              ) : notices.length === 0 ? (
+                <p className="notice-desc">لا توجد إعلانات منشورة حالياً.</p>
+              ) : (
+                <div className="notices-admin-list">
+                  {notices.map((n) => (
+                    <div
+                      key={n.id}
+                      className={`admin-notice-item ${n.isPinned ? 'pinned-item' : ''}`}
+                    >
                       <div className="item-header">
-                        <span className="pin-badge">📌 مثبت</span>
+                        {n.isPinned && <span className="pin-badge">📌 مثبت</span>}
+                        {n.createdAt && (
+                          <span className="notice-date">{n.createdAt}</span>
+                        )}
                       </div>
-                    )}
 
-                    <h4>{n.title}</h4>
-                    <p className="notice-desc">{n.description}</p>
+                      <h4>{n.title}</h4>
+                      <p className="notice-desc">{n.body}</p>
 
-                    {n.location && <div className="notice-location">📍 {n.location}</div>}
+                      {n.location && (
+                        <div className="notice-location">📍 {n.location}</div>
+                      )}
 
-                    {n.link && (
-                      <div className="notice-link-preview-wrap">
-                        <a
-                          href={n.link}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="notice-link-preview-btn"
+                      {n.link && (
+                        <div className="notice-link-preview-wrap">
+                          <a
+                            href={n.link}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="notice-link-preview-btn"
+                          >
+                            🔗 {n.linkLabel || 'فتح الرابط'}
+                          </a>
+                        </div>
+                      )}
+
+                      <div className="item-actions">
+                        <button
+                          type="button"
+                          className="edit-btn"
+                          onClick={() => handleEdit(n)}
+                          disabled={deletingId === n.id}
                         >
-                          🔗 {n.linkText || 'فتح الرابط'}
-                        </a>
+                          ✏️ تعديل
+                        </button>
+                        <button
+                          type="button"
+                          className="delete-btn"
+                          onClick={() => handleDelete(n.id)}
+                          disabled={deletingId === n.id}
+                        >
+                          {deletingId === n.id ? 'جاري الحذف...' : '🗑️ حذف'}
+                        </button>
                       </div>
-                    )}
-
-                    <div className="item-actions">
-                      <button className="edit-btn" onClick={() => handleEdit(n)}>✏️ تعديل</button>
-                      <button className="delete-btn" onClick={() => handleDelete(n.id)}>🗑️ حذف</button>
                     </div>
-                  </div>
-                ))}
-              </div>
+                  ))}
+                </div>
+              )}
             </div>
-
           </div>
-
         </div>
       </main>
     </div>
