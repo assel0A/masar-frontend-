@@ -11,7 +11,6 @@ import Login from './pages/Login';
 import StudentDashboard from './pages/StudentDashboard';
 import StudentSchedule from './pages/StudentSchedule';
 import StudyPlanTree from './pages/StudyPlanTree';
-import StudentExams from './pages/StudentExams';
 import StudentNotifications from './pages/StudentNotifications';
 import HonorBoard from './pages/HonorBoard';
 import StudentCourseCatalog from './pages/StudentCourseCatalog';
@@ -63,14 +62,7 @@ export default function App() {
               </RequireRole>
             }
           />
-          <Route
-            path="/student/exams"
-            element={
-              <RequireRole role="STUDENT">
-                <StudentExams />
-              </RequireRole>
-            }
-          />
+          
           <Route
             path="/student/notifications"
             element={
