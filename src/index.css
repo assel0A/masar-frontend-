@@ -1,0 +1,140 @@
+/* ==========================================
+   المتغيرات الأساسية للهوية البصرية (Masar)
+   ========================================== */
+:root {
+  --primary-dark: #07356A;      /* كحلي غامق */
+  --blue-medium: #046092;       /* أزرق متوسط */
+  --blue-bright: #036CBD;       /* أزرق ساطع */
+  --teal-color: #16968B;        /* تركواز */
+  --text-muted: #56748C;        /* رمادي أزرق للنص */
+  --border-light: #AAC2D5;      /* أزرق رمادي فاتح للخطوط والحدود */
+  --bg-color: #FFFFFF;          /* الخلفية البيضاء */
+  --surface-tint-start: #eaf1f5;
+  --surface-tint-mid: #e1f0f0;
+  --surface-tint-end: #edf2f7;
+}
+
+/* التنسيقات العامة للموقع */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background-color: var(--bg-color);
+  color: var(--primary-dark);
+  font-family: 'Cairo', sans-serif;
+  direction: rtl;
+}
+
+/* ==========================================
+   إصلاح إزاحة المحتوى ومحاذاة الشاشة بالكامل
+   ========================================== */
+
+/* 1. إجبار الاتجاه من اليمين لليسار */
+html, body, #root {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  min-height: 100vh;
+  direction: rtl !important;
+  text-align: right;
+  background:
+    radial-gradient(circle at 85% 8%, rgba(22, 150, 139, 0.11) 0%, transparent 48%),
+    radial-gradient(circle at 18% 75%, rgba(4, 96, 146, 0.07) 0%, transparent 50%),
+    linear-gradient(160deg, var(--surface-tint-start) 0%, var(--surface-tint-mid) 52%, var(--surface-tint-end) 100%);
+  box-sizing: border-box;
+}
+
+/* 2. الحاوية الرئيسية للتطبيق */
+.dashboard-layout {
+  display: flex !important;
+  width: 100% !important;
+  min-height: 100vh;
+  direction: rtl !important;
+  position: relative;
+  box-sizing: border-box;
+}
+
+/* 3. إزاحة منطقة المحتوى بشكل إجباري وتطبيق التدرج الواضح */
+.main-content-area {
+  flex: 1 !important;
+  margin-right: 250px !important; /* هذه الخاصية الإجبارية تحل مشكلة التداخل فوراً */
+  width: calc(100% - 250px) !important;
+  padding: 24px 28px;
+  min-height: 100vh;
+  background:
+    radial-gradient(circle at 85% 8%, rgba(22, 150, 139, 0.12) 0%, transparent 48%),
+    radial-gradient(circle at 18% 75%, rgba(4, 96, 146, 0.08) 0%, transparent 50%),
+    linear-gradient(160deg, var(--surface-tint-start) 0%, var(--surface-tint-mid) 52%, var(--surface-tint-end) 100%) !important;
+  box-sizing: border-box !important;
+}
+
+/* 4. تثبيت القائمة الجانبية على اليمين فوق كل شيء */
+.app-sidebar-container {
+  width: 250px !important;
+  position: fixed !important;
+  top: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  height: 100vh !important;
+  z-index: 1000 !important;
+}
+
+/* ==========================================
+   تجاوب المنصة مع الهواتف والشاشات الصغيرة
+   ========================================== */
+
+@media (max-width: 768px) {
+  /* 1. ضبط إزاحة المحتوى الرئيسي بالجوال */
+  .main-content-area {
+    margin-right: 0 !important;
+    width: 100% !important;
+    padding: 16px 12px !important;
+  }
+
+  /* 2. تحويل الشبكات الكبيرة لسلسلة عمودية */
+  .load-cards-grid,
+  .admin-notices-grid,
+  .student-notices-grid,
+  .dashboard-dual-grid,
+  .admin-dual-grid {
+    grid-template-columns: 1fr !important;
+    gap: 14px !important;
+  }
+
+  /* 3. جعل الجداول قابلة للتمرير الأفقي بالتاتش */
+  .table-responsive-wrapper,
+  .table-responsive {
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch;
+    width: 100% !important;
+  }
+
+  .schedule-custom-table,
+  .custom-dash-table,
+  .admin-table,
+  .faculty-table {
+    min-width: 600px; /* تضمن ما تضغط القراءات والأسماء */
+  }
+
+  /* 4. ضبط النوافذ المنبثقة (Modals) لتناسب الجوال */
+  .edit-modal-box,
+  .faculty-modal {
+    width: 95% !important;
+    padding: 16px !important;
+    max-height: 85vh;
+  }
+
+  /* 5. ضبط أزرار الاعتماد والتفاعل بالأسفل */
+  .proposed-actions-bar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .approve-schedule-btn {
+    width: 100%;
+  }
+}

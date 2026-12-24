@@ -1,0 +1,869 @@
+/* ==========================================
+   تنسيقات داشبورد الطالب السجل الأكاديمي المطور
+   ========================================== */
+
+.student-dashboard-container {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.welcome-banner-student {
+  background: linear-gradient(135deg, #07356A 0%, #16968B 100%);
+  color: #ffffff;
+  padding: 22px 26px;
+  border-radius: 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  box-shadow: 0 10px 25px rgba(7, 53, 106, 0.15);
+}
+
+.welcome-banner-student h2 {
+  margin: 0 0 6px 0;
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.welcome-banner-student p {
+  margin: 0;
+  font-size: 13px;
+  opacity: 0.9;
+}
+
+.student-quick-stat {
+  background: rgba(255, 255, 255, 0.15);
+  backdrop-filter: blur(8px);
+  padding: 10px 18px;
+  border-radius: 12px;
+  text-align: center;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.stat-lbl {
+  display: block;
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.stat-val {
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.dashboard-grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+
+.student-card {
+  background: #ffffff;
+  border-radius: 16px;
+  padding: 20px;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.03);
+}
+
+.card-header-styled {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.card-header-styled h3 {
+  margin: 0;
+  font-size: 15px;
+  color: #07356A;
+  font-weight: 800;
+}
+
+.badge-teal {
+  background: #e6fffa;
+  color: #16968B;
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.badge-navy {
+  background: #f0f4f8;
+  color: #07356A;
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+/* الرسم البياني للمعدل */
+.gpa-chart-wrapper {
+  height: 180px;
+  display: flex;
+  align-items: flex-end;
+  padding-top: 20px;
+}
+
+.gpa-chart-bars {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  height: 100%;
+  align-items: flex-end;
+}
+
+.chart-bar-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  height: 100%;
+  justify-content: flex-end;
+  gap: 6px;
+  flex: 1;
+}
+
+.bar-val {
+  font-size: 11px;
+  font-weight: 700;
+  color: #07356A;
+}
+
+.bar-track {
+  width: 24px;
+  height: 110px;
+  background: #f1f5f9;
+  border-radius: 12px;
+  display: flex;
+  align-items: flex-end;
+  overflow: hidden;
+}
+
+.bar-fill {
+  width: 100%;
+  background: linear-gradient(180deg, #16968B 0%, #07356A 100%);
+  border-radius: 12px;
+  transition: height 0.5s ease-out;
+}
+
+.bar-lbl {
+  font-size: 10.5px;
+  color: #64748b;
+  font-weight: 600;
+}
+
+/* بطاقات الامتحانات */
+.exams-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.exam-card-item {
+  background: #f8fafc;
+  border-right: 4px solid #16968B;
+  padding: 12px 14px;
+  border-radius: 8px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.exam-main-info strong {
+  display: block;
+  font-size: 13px;
+  color: #07356A;
+}
+
+.exam-meta {
+  display: flex;
+  gap: 12px;
+  font-size: 11px;
+  color: #64748b;
+  margin-top: 4px;
+}
+
+.exam-badge-details {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+}
+
+.hall-tag, .seat-tag {
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  padding: 3px 8px;
+  border-radius: 6px;
+  font-size: 10.5px;
+  color: #334155;
+  font-weight: 600;
+}
+
+/* السجل الأكاديمي حسب السنوات */
+.academic-history-section .flex-between {
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.year-tabs-selector {
+  display: flex;
+  gap: 6px;
+  background: #f1f5f9;
+  padding: 4px;
+  border-radius: 10px;
+}
+
+.year-tab-btn {
+  border: none;
+  background: transparent;
+  padding: 8px 14px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #64748b;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.year-tab-btn.active {
+  background: #07356A;
+  color: #ffffff;
+  box-shadow: 0 2px 8px rgba(7, 53, 106, 0.2);
+}
+
+/* شبكة الفصول الـ 3 (طابق الرسمة) */
+.terms-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin-top: 16px;
+}
+
+.term-box-card {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.term-box-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid #e2e8f0;
+  padding-bottom: 8px;
+  margin-bottom: 10px;
+}
+
+.term-box-header h4 {
+  margin: 0;
+  font-size: 13.5px;
+  color: #07356A;
+  font-weight: 800;
+}
+
+.term-gpa-badge {
+  background: #16968B;
+  color: #ffffff;
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 12px;
+}
+
+.term-courses-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 120px;
+}
+
+.course-row-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #ffffff;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid #e2e8f0;
+}
+
+.course-code {
+  display: block;
+  font-size: 9.5px;
+  color: #94a3b8;
+  font-weight: 700;
+}
+
+.course-title-name {
+  font-size: 11.5px;
+  color: #1e293b;
+}
+
+.grade-tag {
+  background: #f1f5f9;
+  color: #07356A;
+  font-weight: 800;
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: 6px;
+}
+
+.grade-A, .grade-A-minus {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.no-term-courses {
+  text-align: center;
+  color: #94a3b8;
+  font-size: 11.5px;
+  padding: 30px 0;
+}
+
+.term-box-footer {
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px dashed #cbd5e1;
+  font-size: 11px;
+  color: #64748b;
+  font-weight: 600;
+}
+
+/* تجاوب الشاشات الصغيرة */
+@media (max-width: 900px) {
+  .dashboard-grid-2 {
+    grid-template-columns: 1fr;
+  }
+  .terms-grid-3 {
+    grid-template-columns: 1fr;
+  }
+}
+/* ==========================================
+   تنسيقات البطاقات الإحصائية الـ 4 وشريط الخطة
+   ========================================== */
+
+.stats-cards-grid-4 {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+}
+
+.stat-card-item {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  padding: 18px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.02);
+}
+
+.stat-card-item.highlighted-border {
+  border-color: #16968B;
+  box-shadow: 0 0 0 2px rgba(22, 150, 139, 0.1);
+}
+
+.stat-card-title {
+  display: block;
+  font-size: 12px;
+  color: #64748b;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+
+.stat-card-main-val {
+  display: block;
+  font-size: 18px;
+  color: #07356A;
+  font-weight: 800;
+}
+
+.text-green { color: #16a34a !important; }
+.text-teal { color: #16968B !important; }
+.text-muted { color: #64748b !important; }
+
+.stat-card-sub-tag {
+  display: block;
+  font-size: 11px;
+  font-weight: 600;
+  margin-top: 4px;
+}
+
+.stat-card-icon-box {
+  width: 46px;
+  height: 46px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+}
+
+.bg-purple-light { background: #f3e8ff; }
+.bg-green-light { background: #dcfce7; }
+.bg-teal-light { background: #e6fffa; }
+.bg-orange-light { background: #ffedd5; }
+
+/* ==========================================
+   كارت شريط التقدم في الخطة (النسبة على اليسار)
+   ========================================== */
+
+.plan-progress-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* تعديل الهيدر ليوزع العناصر بين اليمين واليسار */
+.plan-progress-header {
+  display: flex;
+  justify-content: space-between !important;
+  align-items: center;
+  width: 100%;
+}
+
+.plan-progress-title {
+  margin: 0;
+  font-size: 16px;
+  color: #07356A;
+  font-weight: 800;
+  text-align: right;
+}
+
+.plan-progress-sub {
+  margin: 2px 0 0 0;
+  font-size: 12px;
+  color: #64748b;
+  text-align: right;
+}
+
+/* شارة النسبة دائرية ومستقرة على اليسار */
+.percent-badge-box {
+  background: #16968B;
+  color: #ffffff;
+  font-weight: 800;
+  font-size: 13px;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 10px rgba(22, 150, 139, 0.25);
+  flex-shrink: 0;
+}
+
+.plan-progress-bar-track {
+  width: 100%;
+  height: 12px;
+  background: #f1f5f9;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.plan-progress-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #16968B 0%, #07356A 100%);
+  border-radius: 10px;
+  transition: width 0.4s ease-in-out;
+}
+
+@media (max-width: 1100px) {
+  .stats-cards-grid-4 {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 600px) {
+  .stats-cards-grid-4 {
+    grid-template-columns: 1fr;
+  }
+}
+/* ==========================================
+   مخطط اتجاه المعدل الفصلي الخطي الممتد (Full Width)
+   ========================================== */
+
+.full-width-chart-card {
+  padding: 22px 26px !important;
+}
+
+/* محاذاة عنوان الرسم البياني كاملاً لليمين */
+
+
+/* ==========================================
+   تعديل اتجاه الرسم البياني وتصنيف الأرقام الرأسي (50 - 100)
+   ========================================== */
+
+.line-chart-header {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  text-align: right !important;
+  margin-bottom: 16px !important;
+  width: 100% !important;
+}
+
+.line-chart-title {
+  margin: 0 !important;
+  font-size: 18px !important;
+  font-weight: 800 !important;
+  color: #0f172a !important;
+}
+
+.line-chart-sub {
+  margin: 4px 0 0 0 !important;
+  font-size: 12px !important;
+  color: #94a3b8 !important;
+}
+
+.area-chart-container {
+  display: flex !important;
+  flex-direction: row-reverse !important; /* وضع الترتيب الرأسي للأرقام على جهة اليمين */
+  align-items: stretch !important;
+  gap: 16px !important;
+  height: 190px !important;
+  width: 100% !important;
+}
+
+.svg-chart-wrapper {
+  flex: 1 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: space-between !important;
+}
+
+.line-chart-svg {
+  width: 100% !important;
+  height: 150px !important;
+  overflow: visible !important;
+}
+
+/* عمود الأرقام الرأسي من 100 إلى 50 */
+.y-axis-labels-column {
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: space-between !important;
+  font-size: 11px !important;
+  color: #94a3b8 !important;
+  font-weight: 600 !important;
+  padding-bottom: 24px !important;
+  text-align: right !important;
+  min-width: 30px !important;
+}
+
+.x-axis-labels {
+  display: flex !important;
+  justify-content: space-between !important;
+  font-size: 11px !important;
+  color: #64748b !important;
+  font-weight: 700 !important;
+  padding-top: 8px !important;
+  direction: rtl !important;
+}
+
+
+
+.y-axis-labels {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  font-size: 11px;
+  color: #94a3b8;
+  font-weight: 600;
+  padding-bottom: 24px;
+}
+
+
+
+
+/* ==========================================
+   كارت الامتحانات الشامل (Full Width)
+   ========================================== */
+
+/* ==========================================
+   جدول الامتحانات المتأقلم التلقائي (Dynamic Exams Grid)
+   ========================================== */
+
+.exams-grid-3 {
+  display: grid !important;
+  /* تقسيم تلقائي يتكيّف مع عدد الامتحانات (1 إلى 4 أو أكثر) */
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)) !important;
+  gap: 16px !important;
+  margin-top: 14px !important;
+  width: 100% !important;
+}
+
+.exam-card-item-styled {
+  background: #f8fafc !important;
+  border: 1px solid #e2e8f0 !important;
+  border-right: 4px solid #2563eb !important;
+  border-radius: 12px !important;
+  padding: 16px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: space-between !important;
+  gap: 12px !important;
+  transition: all 0.3s ease !important;
+}
+
+/* تأثير التفاعل عند تحريك الماوس فوق كارت الامتحان */
+.exam-card-item-styled:hover {
+  transform: translateY(-4px) !important;
+  box-shadow: 0 8px 16px rgba(37, 99, 235, 0.08) !important;
+  border-color: #93c5fd !important;
+}
+
+.exam-header-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.exam-header-top strong {
+  font-size: 14px;
+  color: #0f172a;
+}
+
+.seat-tag-pill {
+  background: #eff6ff;
+  color: #1d4ed8;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 12px;
+}
+
+.exam-details-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 12px;
+  color: #475569;
+}
+
+@media (max-width: 900px) {
+  .exams-grid-3 {
+    grid-template-columns: 1fr;
+  }
+}
+/* ==========================================
+   تنسيق الرقم الجامعي في بنر الطالب
+   ========================================== */
+
+.student-sub-info {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.9);
+  flex-wrap: wrap;
+}
+
+.university-id-badge {
+  background: rgba(255, 255, 255, 0.18);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  padding: 3px 10px;
+  border-radius: 8px;
+  font-weight: 700;
+  font-size: 12px;
+  letter-spacing: 0.5px;
+}
+
+.divider-dot {
+  opacity: 0.6;
+}
+/* ==========================================
+   ترتيب بكسات بيانات الطالب رأسياً بالبانر
+   ========================================== */
+
+.student-badges-column {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  gap: 6px !important;
+  margin-top: 10px !important;
+}
+
+.student-info-badge {
+  background: rgba(255, 255, 255, 0.18) !important;
+  border: 1px solid rgba(255, 255, 255, 0.25) !important;
+  color: #ffffff !important;
+  padding: 4px 12px !important;
+  border-radius: 8px !important;
+  font-weight: 700 !important;
+  font-size: 12px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  backdrop-filter: blur(4px) !important;
+}
+/* ==========================================
+   إصلاح محاذاة شريط الخطة (العنوان يمين - النسبة يسار)
+   ========================================== */
+
+.plan-progress-header {
+  display: flex !important;
+  flex-direction: row !important; /* ضمان الاتجاه الأفقي العادي */
+  justify-content: space-between !important; /* دفع العنوان لليمين والنسبة لليسار */
+  align-items: center !important;
+  width: 100% !important;
+  direction: rtl !important; /* تفعيل اتجاه الواجهة من اليمين لليسار */
+}
+
+/* ضمان أن النص يأخذ المساحة المتبقية ويحاذي لليمين */
+.plan-progress-header > div:first-child {
+  text-align: right !important;
+}
+
+/* تثبيت دائرة النسبة على اليسار */
+.percent-badge-box {
+  background: #16968B !important;
+  color: #ffffff !important;
+  font-weight: 800 !important;
+  font-size: 13px !important;
+  width: 44px !important;
+  height: 44px !important;
+  border-radius: 50% !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  box-shadow: 0 4px 10px rgba(22, 150, 139, 0.25) !important;
+  flex-shrink: 0 !important;
+  margin-left: 0 !important;
+  margin-right: auto !important; /* دفع العنصر أوتوماتيكياً لأقصى اليسار */
+}
+/* ==========================================
+   تنسيق البطاقات الإحصائية التفاعلية (Hover Effects)
+   ========================================== */
+
+.stat-card-item {
+  background: #ffffff !important;
+  border: 1px solid #e2e8f0 !important;
+  border-radius: 14px !important;
+  padding: 18px !important;
+  display: flex !important;
+  justify-content: space-between !important;
+  align-items: center !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03) !important;
+  cursor: pointer !important;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important; /* حركة سلسة جداً */
+  position: relative !important;
+}
+
+/* التفاعل عند تحريك الماوس فوق البطاقة */
+.stat-card-item:hover {
+  transform: translateY(-6px) !important; /* ارتفاع البطاقة للأعلى */
+  box-shadow: 0 12px 24px -6px rgba(7, 53, 106, 0.12), 
+              0 4px 8px -4px rgba(22, 150, 139, 0.08) !important; /* إعطاء عمق وظل فخم */
+  border-color: #16968B !important; /* إبراز الإطار باللون التركوازي */
+}
+
+/* تأثير التكبير الخفيف للأيقونة عند الوقوف على الكارت */
+.stat-card-item:hover .stat-card-icon-box {
+  transform: scale(1.1) rotate(-3deg) !important;
+  transition: transform 0.3s ease !important;
+}
+
+.stat-card-icon-box {
+  width: 46px !important;
+  height: 46px !important;
+  border-radius: 12px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  font-size: 20px !important;
+  transition: transform 0.3s ease !important;
+}
+
+/* تأثير الضغط عند النقر على الكارت */
+.stat-card-item:active {
+  transform: translateY(-2px) scale(0.98) !important;
+}
+.mark-pill {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 8px;
+  font-weight: 800;
+  font-size: 13px;
+  direction: ltr;
+}
+
+.mark-excellent { background: #dcfce7; color: #15803d; } /* 84 - 100 */
+.mark-vgood     { background: #e0f2fe; color: #0369a1; } /* 76 - 83 */
+.mark-good      { background: #fef9c3; color: #a16207; } /* 68 - 75 */
+.mark-pass      { background: #f1f5f9; color: #334155; } /* 50 - 67 */
+.mark-fail      { background: #fee2e2; color: #b91c1c; } /* أقل من 50 */
+.mark-current   { background: #f8fafc; color: #64748b; border: 1px dashed #cbd5e1; }
+/* تنسيق العام الدراسي وتحته الفصل أسفل المنحنى */
+.x-axis-tick {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  text-align: center;
+  line-height: 1.25;
+}
+
+.x-year-label {
+  font-size: 11px;
+  font-weight: 800;
+  color: #07356A;
+  direction: ltr;
+}
+
+.x-term-label {
+  font-size: 10.5px;
+  font-weight: 600;
+  color: #64748b;
+}
+
+/* أزرار الأعوام الدراسية */
+.year-tab-btn {
+  white-space: nowrap;
+}
+
+/* ألوان شارات العلامات الرقمية (من 100) */
+.grade-tag.grade-excellent {
+  background: #dcfce7;
+  color: #15803d;
+  border: 1px solid #86efac;
+}
+
+.grade-tag.grade-vgood {
+  background: #e0f2fe;
+  color: #0369a1;
+  border: 1px solid #7dd3fc;
+}
+
+.grade-tag.grade-good {
+  background: #fef9c3;
+  color: #a16207;
+  border: 1px solid #fde047;
+}
+
+.grade-tag.grade-pass {
+  background: #f1f5f9;
+  color: #334155;
+  border: 1px solid #cbd5e1;
+}
+
+.grade-tag.grade-fail {
+  background: #fee2e2;
+  color: #b91c1c;
+  border: 1px solid #fca5a5;
+}
+
+.grade-tag.grade-current,
+.grade-tag.grade-upcoming {
+  background: #f8fafc;
+  color: #64748b;
+  border: 1px dashed #cbd5e1;
+  font-size: 11.5px;
+}

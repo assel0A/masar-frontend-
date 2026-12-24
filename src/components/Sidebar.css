@@ -1,0 +1,292 @@
+/* ==========================================
+   المنيو الجانبي التفاعلي المرن (Scrollable Navigation Menu)
+   ========================================== */
+.app-sidebar-container {
+  width: 250px !important;
+  background-color: #07356A;
+  color: #ffffff;
+  height: 100vh !important;
+  position: fixed !important;
+  top: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  z-index: 1000 !important;
+  display: flex;
+  flex-direction: column;
+  padding: 16px 12px;
+  box-sizing: border-box;
+  box-shadow: -4px 0 15px rgba(0, 0, 0, 0.08);
+  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.3s ease;
+}
+
+.sidebar-brand-box {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+  margin-bottom: 8px;
+  flex-shrink: 0;
+}
+
+.sidebar-logo-img {
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  object-fit: cover;
+}
+
+.sidebar-brand-titles h2 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 800;
+  color: #ffffff;
+}
+
+.sidebar-brand-titles span {
+  font-size: 10.5px;
+  color: #cbd5e1;
+}
+
+.sidebar-nav-menu {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1;
+  overflow-y: auto;
+  padding-left: 4px;
+}
+
+.sidebar-nav-menu::-webkit-scrollbar {
+  width: 4px;
+}
+
+.sidebar-nav-menu::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 10px;
+}
+
+.sidebar-nav-menu::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.4);
+}
+
+.menu-section-tag {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #94a3b8;
+  margin-bottom: 4px;
+  padding-right: 6px;
+}
+
+.sidebar-link-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: 8px;
+  color: #ffffff !important;
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 700;
+  transition: all 0.2s ease;
+  flex-shrink: 0;
+}
+
+.sidebar-link-item:hover {
+  background-color: rgba(255, 255, 255, 0.12);
+}
+
+.sidebar-link-item.active {
+  background-color: rgba(255, 255, 255, 0.2) !important;
+  color: #ffffff !important;
+  font-weight: 800;
+  border-right: 3.5px solid #ffffff;
+}
+
+.link-icon {
+  font-size: 16px;
+}
+
+.sidebar-bottom-wrapper {
+  margin-top: auto;
+  padding-top: 10px;
+  border-top: 1px solid rgba(255, 255, 255, 0.15);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.semester-info-card {
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 8px;
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.sem-label {
+  font-size: 10px;
+  color: #cbd5e1;
+}
+
+.sem-value {
+  font-size: 11.5px;
+  color: #ffffff;
+  font-weight: 800;
+}
+
+.sidebar-logout-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: 8px;
+  background-color: rgba(239, 68, 68, 0.15);
+  color: #ffffff !important;
+  border: 1px solid rgba(239, 68, 68, 0.3);
+  font-size: 12.5px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.sidebar-logout-btn:hover {
+  background-color: #dc2626;
+}
+
+/* ==========================================
+   التحكم بإظهار وإخفاء المنيو على اللابتوب (Desktop Toggle)
+   ========================================== */
+@media (min-width: 769px) {
+  .desktop-menu-collapse-btn {
+    margin-right: auto;
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.12);
+    color: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.18s ease;
+  }
+
+  .desktop-menu-collapse-btn:hover {
+    background: rgba(255, 255, 255, 0.25);
+  }
+
+  .desktop-menu-expand-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: fixed;
+    top: 14px;
+    right: 14px;
+    z-index: 1100;
+    width: 42px;
+    height: 42px;
+    background: #07356A;
+    color: #ffffff;
+    border: none;
+    border-radius: 10px;
+    font-size: 20px;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(7, 53, 106, 0.3);
+    transition: background 0.18s ease, transform 0.18s ease;
+  }
+
+  .desktop-menu-expand-btn:hover {
+    background: #16968B;
+    transform: translateY(-1px);
+  }
+
+  .main-content-area {
+    transition: margin-right 0.3s cubic-bezier(0.4, 0, 0.2, 1), width 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  body.masar-desktop-sidebar-hidden .app-sidebar-container {
+    transform: translateX(100%) !important;
+    box-shadow: none;
+  }
+
+  body.masar-desktop-sidebar-hidden .main-content-area {
+    margin-right: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    padding-top: 66px !important;
+  }
+}
+
+/* ==========================================
+   إصلاح المنيو الجانبي للشاشات الصغيرة (Mobile Responsive Fix)
+   ========================================== */
+
+/* زر الـ Toggle المغلق والمفتوح للجوال (مخفي على الشاشات الكبيرة) */
+.mobile-menu-toggle-btn {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  .desktop-menu-collapse-btn,
+  .desktop-menu-expand-btn {
+    display: none !important;
+  }
+
+  /* 1. إظهار زر المنيو أعلى الشاشة على الجوال */
+  .mobile-menu-toggle-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: fixed;
+    top: 14px;
+    right: 14px;
+    z-index: 1100;
+    width: 42px;
+    height: 42px;
+    background: #07356A;
+    color: #ffffff;
+    border: none;
+    border-radius: 10px;
+    font-size: 20px;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(7, 53, 106, 0.3);
+  }
+
+  /* 2. إخفاء المنيو الجانبي خارج الشاشة افتراضياً */
+  .app-sidebar-container {
+    transform: translateX(100%);
+    box-shadow: none;
+  }
+
+  /* 3. إظهار المنيو عند تفعيل حالة الفتح */
+  .app-sidebar-container.mobile-open {
+    transform: translateX(0);
+    box-shadow: -8px 0 25px rgba(0, 0, 0, 0.3);
+  }
+
+  /* 4. الـ Overlay السكني الضبابي */
+  .sidebar-mobile-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(7, 53, 106, 0.5);
+    backdrop-filter: blur(3px);
+    z-index: 999;
+  }
+
+  /* 5. إغاء الإزاحة الإجبارية لمنطقة المحتوى لتأخذ 100% من عرض الهاتف */
+  .main-content-area {
+    margin-right: 0 !important;
+    width: 100% !important;
+    padding: 70px 14px 20px 14px !important;
+  }
+}

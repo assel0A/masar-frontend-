@@ -1,0 +1,870 @@
+.doctor-schedule-page {
+  width: 100%;
+}
+
+.schedule-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.view-switcher-pills {
+  display: flex;
+  background: #ffffff;
+  padding: 4px;
+  border-radius: 10px;
+  border: 1px solid #cbd5e1;
+  gap: 4px;
+}
+
+.view-switcher-pills button {
+  border: none;
+  background: transparent;
+  padding: 7px 14px;
+  border-radius: 7px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #475569;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.view-switcher-pills button.active {
+  background: #07356A;
+  color: #ffffff;
+}
+
+.btn-print-schedule {
+  background: #16968B;
+  color: #ffffff;
+  border: none;
+  padding: 9px 16px;
+  border-radius: 10px;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* بطاقات الإحصائيات العلوية */
+.doc-schedule-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 14px;
+  margin-bottom: 20px;
+}
+
+.doc-stat-box {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  padding: 14px 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.doc-stat-box.office-hours-card {
+  border-right: 4px solid #16968B;
+  background: #f0fdfa;
+}
+
+.stat-emoji {
+  font-size: 26px;
+  background: #f1f5f9;
+  width: 46px;
+  height: 46px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.doc-stat-box small {
+  display: block;
+  font-size: 11.5px;
+  color: #64748b;
+  margin-bottom: 2px;
+}
+
+.doc-stat-box strong {
+  font-size: 14px;
+  color: #07356A;
+}
+
+/* الشبكة الأسبوعية (5 أيام) */
+.weekly-days-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(190px, 1fr));
+  gap: 14px;
+  overflow-x: auto;
+  padding-bottom: 8px;
+}
+
+.weekly-day-column {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  min-height: 360px;
+}
+
+.day-column-header {
+  background: #07356A;
+  color: #ffffff;
+  padding: 12px 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-weight: 700;
+  font-size: 14px;
+}
+
+.day-column-header small {
+  background: rgba(255, 255, 255, 0.16);
+  padding: 2px 8px;
+  border-radius: 10px;
+  font-size: 11px;
+}
+
+.day-lectures-list {
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex: 1;
+}
+
+.lecture-slot-card {
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+  border-right: 4px solid #16968B;
+  border-radius: 10px;
+  padding: 11px;
+  cursor: pointer;
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.lecture-slot-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 14px rgba(7, 53, 106, 0.1);
+  background: #ffffff;
+}
+
+.slot-time-badge {
+  font-size: 11.5px;
+  font-weight: 800;
+  color: #16968B;
+  margin-bottom: 5px;
+}
+
+.slot-course-title {
+  font-size: 13.5px;
+  font-weight: 800;
+  color: #07356A;
+  margin-bottom: 6px;
+}
+
+.slot-meta-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11.5px;
+  color: #475569;
+  margin-bottom: 6px;
+}
+
+.slot-students-footer {
+  padding-top: 6px;
+  border-top: 1px dashed #cbd5e1;
+  font-size: 11px;
+  font-weight: 700;
+  color: #07356A;
+}
+
+.empty-day-slot {
+  text-align: center;
+  color: #94a3b8;
+  font-size: 12.5px;
+  margin-top: 40px;
+}
+
+/* جدول الشعب التفصيلي */
+.doc-sections-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: center;
+  font-size: 13px;
+}
+
+.doc-sections-table th {
+  background: #f1f5f9;
+  color: #07356A;
+  padding: 12px 10px;
+  font-weight: 700;
+  border-bottom: 2px solid #cbd5e1;
+}
+
+.doc-sections-table td {
+  padding: 12px 10px;
+  border-bottom: 1px solid #e2e8f0;
+  color: #1e293b;
+}
+
+.code-mono {
+  font-family: monospace;
+  font-weight: 700;
+  color: #07356A;
+}
+
+.days-pill {
+  background: #e0f2fe;
+  color: #0369a1;
+  padding: 3px 10px;
+  border-radius: 6px;
+  font-weight: 700;
+  font-size: 12px;
+}
+
+.enrolled-badge {
+  background: #dcfce7;
+  color: #166534;
+  padding: 3px 10px;
+  border-radius: 12px;
+  font-weight: 700;
+  font-size: 12px;
+}
+
+.btn-view-roster {
+  background: #07356A;
+  color: #ffffff;
+  border: none;
+  padding: 6px 12px;
+  border-radius: 7px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* تفاصيل الشعبة في النافذة المنبثقة */
+.section-info-strip {
+  display: flex;
+  justify-content: space-between;
+  background: #f0fdfa;
+  padding: 10px 14px;
+  border-radius: 8px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #07356A;
+  margin-bottom: 14px;
+}
+
+.roster-title {
+  font-size: 13px;
+  color: #334155;
+  margin: 0 0 10px 0;
+}
+
+.roster-list-box {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 220px;
+  overflow-y: auto;
+}
+
+.roster-student-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #f8fafc;
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: 1px solid #e2e8f0;
+  font-size: 12.5px;
+}
+
+.roster-student-row small {
+  color: #64748b;
+}
+/* تفعيل النقر على بطاقة الساعات المكتبية */
+.office-hours-card.is-clickable {
+  cursor: pointer;
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.office-hours-card.is-clickable:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(22, 150, 139, 0.16);
+}
+
+/* نافذة تعديل الساعات المكتبية */
+.oh-modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.55);
+  backdrop-filter: blur(3px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1200;
+  padding: 16px;
+  direction: rtl;
+}
+
+.oh-modal-container {
+  background: #ffffff;
+  border-radius: 18px;
+  width: 100%;
+  max-width: 980px;
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+  padding: 22px 24px;
+  box-shadow: 0 24px 48px rgba(15, 23, 42, 0.24);
+}
+
+.oh-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid #e2e8f0;
+  margin-bottom: 16px;
+}
+
+.oh-header-title-group {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.oh-header-icon-box {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: #eff6ff;
+  color: #2563eb;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+}
+
+.oh-header-title-group h2 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 800;
+  color: #0f172a;
+}
+
+.oh-header-title-group p {
+  margin: 2px 0 0;
+  font-size: 12.5px;
+  color: #64748b;
+  font-weight: 600;
+}
+
+.oh-info-banner {
+  flex: 1;
+  min-width: 260px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: #f0f7ff;
+  border: 1px solid #bfdbfe;
+  color: #1e3a8a;
+  padding: 10px 14px;
+  border-radius: 12px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.oh-info-icon {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #2563eb;
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.oh-close-x {
+  background: #f1f5f9;
+  border: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  color: #475569;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.oh-close-x:hover {
+  background: #e2e8f0;
+  color: #0f172a;
+}
+
+.oh-days-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  overflow-y: auto;
+  padding-left: 4px;
+}
+
+.oh-day-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  padding: 12px 16px;
+}
+
+.oh-day-row.is-disabled {
+  background: #f8fafc;
+}
+
+.oh-day-status-col {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 125px;
+}
+
+.oh-day-name-box {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+.oh-day-name-box strong {
+  font-size: 14.5px;
+  color: #0f172a;
+}
+
+.oh-status-pill {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 9px;
+  border-radius: 12px;
+}
+
+.oh-status-pill.available {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.oh-status-pill.unavailable {
+  background: #e2e8f0;
+  color: #64748b;
+}
+
+.oh-switch {
+  position: relative;
+  display: inline-block;
+  width: 44px;
+  height: 24px;
+  flex-shrink: 0;
+}
+
+.oh-switch input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.oh-slider {
+  position: absolute;
+  cursor: pointer;
+  inset: 0;
+  background-color: #cbd5e1;
+  border-radius: 24px;
+  transition: 0.25s;
+}
+
+.oh-slider::before {
+  content: '';
+  position: absolute;
+  height: 18px;
+  width: 18px;
+  left: 3px;
+  bottom: 3px;
+  background-color: #ffffff;
+  border-radius: 50%;
+  transition: 0.25s;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+}
+
+.oh-switch input:checked + .oh-slider {
+  background-color: #1d4ed8;
+}
+
+.oh-switch input:checked + .oh-slider::before {
+  transform: translateX(20px);
+}
+
+.oh-day-slots-col {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+}
+
+.oh-disabled-day-msg {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #64748b;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.oh-slots-cards-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+}
+
+.oh-slot-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 8px 12px;
+}
+
+.oh-slot-info {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.oh-slot-title {
+  font-size: 12px;
+  font-weight: 800;
+  color: #1e293b;
+}
+
+.oh-slot-time-inputs {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: #475569;
+  font-weight: 700;
+}
+
+.oh-slot-time-inputs input[type='time'] {
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  border-radius: 7px;
+  padding: 3px 6px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #07356A;
+  direction: ltr;
+}
+
+.oh-delete-slot-btn {
+  background: #fee2e2;
+  border: 1px solid #fecaca;
+  color: #dc2626;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-size: 13px;
+}
+
+.oh-delete-slot-btn:hover {
+  background: #fecaca;
+}
+
+.oh-day-action-col {
+  min-width: 145px;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.oh-add-slot-btn {
+  background: #ffffff;
+  border: 1.5px solid #93c5fd;
+  color: #1d4ed8;
+  padding: 8px 14px;
+  border-radius: 10px;
+  font-size: 12.5px;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.oh-add-slot-btn:hover:not(:disabled) {
+  background: #eff6ff;
+  border-color: #2563eb;
+}
+
+.oh-add-slot-btn:disabled {
+  background: #f1f5f9;
+  border-color: #e2e8f0;
+  color: #94a3b8;
+  cursor: not-allowed;
+}
+
+.oh-modal-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid #e2e8f0;
+}
+
+.oh-save-btn {
+  background: #07356A;
+  color: #ffffff;
+  border: none;
+  padding: 10px 20px;
+  border-radius: 10px;
+  font-size: 13.5px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.oh-save-btn:hover {
+  background: #0d4a8f;
+}
+
+.oh-cancel-btn {
+  background: #f1f5f9;
+  color: #475569;
+  border: 1px solid #cbd5e1;
+  padding: 10px 18px;
+  border-radius: 10px;
+  font-size: 13.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+@media (max-width: 768px) {
+  .oh-day-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .oh-day-action-col {
+    justify-content: center;
+  }
+}
+/* ==========================================
+   قسم جدول الفصل القادم (من الجريدة المنشورة)
+   ========================================== */
+
+.table-responsive-wrapper {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.next-semester-card {
+  margin-top: 22px;
+  border-top: 4px solid #16968B;
+}
+
+.next-sem-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 14px;
+  padding-bottom: 14px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.next-sem-title-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.next-sem-title-row h2 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 800;
+  color: #07356A;
+}
+
+.next-sem-subtitle {
+  margin: 5px 0 0;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #64748b;
+}
+
+.next-sem-status-badge {
+  font-size: 11.5px;
+  font-weight: 800;
+  padding: 4px 11px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.next-sem-status-badge.published {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.next-sem-status-badge.pending {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.next-sem-summary-pills {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.next-summary-pill {
+  font-size: 12px;
+  font-weight: 800;
+  padding: 5px 12px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.next-summary-pill.total {
+  background: rgba(7, 53, 106, 0.08);
+  color: #07356A;
+}
+
+.next-summary-pill.lecture {
+  background: #eff6ff;
+  color: #1d4ed8;
+}
+
+.next-summary-pill.lab {
+  background: #ecfdf5;
+  color: #047857;
+}
+
+.next-sem-table th {
+  background: #f0fdfa;
+  color: #07356A;
+  border-bottom-color: #99f6e4;
+}
+
+.next-type-pill {
+  display: inline-block;
+  padding: 4px 11px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.next-type-pill.lecture {
+  background: #eff6ff;
+  color: #1d4ed8;
+}
+
+.next-type-pill.lab {
+  background: #ecfdf5;
+  color: #047857;
+}
+
+.next-time-tag {
+  display: inline-block;
+  background: #f1f5f9;
+  color: #07356A;
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-weight: 700;
+  font-size: 12.5px;
+  unicode-bidi: isolate;
+}
+
+.next-room-tag {
+  display: inline-block;
+  color: #334155;
+  font-weight: 700;
+  font-size: 12.5px;
+}
+
+.next-sem-empty-box {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 18px 20px;
+  border-radius: 12px;
+  background: #f8fafc;
+  border: 1.5px dashed #cbd5e1;
+  color: #334155;
+}
+
+.next-sem-empty-box.is-waiting {
+  background: #fffbeb;
+  border-color: #fcd34d;
+  color: #92400e;
+}
+
+.next-sem-empty-icon {
+  font-size: 28px;
+  flex-shrink: 0;
+}
+
+.next-sem-empty-box strong {
+  display: block;
+  font-size: 14px;
+  font-weight: 800;
+  margin-bottom: 4px;
+}
+
+.next-sem-empty-box p {
+  margin: 0;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.6;
+}
+
+.next-sem-note {
+  margin: 12px 0 0;
+  font-size: 12px;
+  font-weight: 600;
+  color: #64748b;
+}
+
+@media (max-width: 768px) {
+  .next-sem-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .next-sem-empty-box {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+}

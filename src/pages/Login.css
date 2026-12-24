@@ -1,0 +1,472 @@
+/* ==========================================
+   تنسيقات صفحة تسجيل الدخول (Light Mode Theme)
+   ========================================== */
+
+/* الحاوية الرئيسية للشاشة - خلفية فاتحة ومريحة */
+.login-page-wrapper {
+  min-height: 100vh;
+  background-color: #f1f5f9;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  position: relative;
+  direction: rtl;
+  font-family: inherit;
+}
+
+/* شريط العودة للرئيسية */
+.top-nav-bar {
+  width: 100%;
+  max-width: 1020px;
+  margin-bottom: 15px;
+  display: flex;
+  justify-content: flex-start;
+}
+
+.back-home-link {
+  color: #046092;
+  text-decoration: none;
+  font-size: 13.5px;
+  font-weight: 700;
+  transition: color 0.2s ease;
+}
+
+.back-home-link:hover {
+  color: #16968B;
+}
+
+/* الكارد الرئيسية المدمجة */
+.main-login-card {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  width: 100%;
+  max-width: 1020px;
+  background-color: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: 0 15px 35px rgba(7, 53, 106, 0.08);
+  isolation: isolate;
+}
+
+/* شعاع تركوازي يمر على حواف الكارد فوق الأبيض والأزرق الغامق */
+.main-login-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 3px;
+  background: linear-gradient(
+    90deg,
+    rgba(22, 150, 139, 0.28),
+    #2dd4bf,
+    #99f6e4,
+    #16968B,
+    rgba(22, 150, 139, 0.28)
+  );
+  background-size: 300% 300%;
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  animation: borderSweep 7s linear infinite;
+  z-index: 5;
+  pointer-events: none;
+}
+
+@keyframes borderSweep {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+/* إبقاء العمودين تحت الإطار المضيء */
+.main-login-card > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* ------------------------------------------
+   الجهة اليسرى (الجهة الترحيبية - الهوية الغامقة الفخمة)
+   ------------------------------------------ */
+.login-hero-side {
+  padding: 45px;
+  background: linear-gradient(135deg, #07356A, #046092);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.brand-header-custom {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.login-logo-img {
+  width: 42px;
+  height: 42px;
+  object-fit: contain;
+}
+
+.brand-name-text {
+  font-size: 19px;
+  font-weight: 800;
+  color: #ffffff;
+}
+
+.hero-main-text h2 {
+  font-size: 26px;
+  font-weight: 800;
+  color: #ffffff;
+  margin: 15px 0 8px 0;
+}
+
+.hero-main-text p {
+  font-size: 13.5px;
+  color: #e0f2fe;
+  line-height: 1.6;
+  margin: 0;
+}
+
+/* قائمة الميزات المصغرة */
+.features-mini-list {
+  margin: 25px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.mini-feature-item {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  background: rgba(255, 255, 255, 0.08);
+  padding: 12px 16px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  cursor: pointer;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.mini-icon-box {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background-color: rgba(22, 150, 139, 0.25);
+  border: 1px solid rgba(22, 150, 139, 0.4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: all 0.3s ease;
+}
+
+.mini-icon-box span {
+  font-size: 19px;
+  line-height: 1;
+  transition: transform 0.3s ease;
+}
+
+.mini-feature-item h4 {
+  font-size: 13.5px;
+  color: #ffffff;
+  margin: 0 0 2px 0;
+  font-weight: 700;
+}
+
+.mini-feature-item p {
+  font-size: 11px;
+  color: #bae6fd;
+  margin: 0;
+}
+
+.mini-feature-item:hover {
+  background: rgba(255, 255, 255, 0.16);
+  border-color: #16968B;
+  transform: translateX(-6px);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+}
+
+.mini-feature-item:hover .mini-icon-box {
+  background-color: #16968B;
+  border-color: #16968B;
+  box-shadow: 0 0 12px rgba(22, 150, 139, 0.6);
+}
+
+.mini-feature-item:hover .mini-icon-box span {
+  transform: scale(1.15);
+}
+
+.login-footer-copy {
+  font-size: 11px;
+  color: #93c5fd;
+}
+
+/* ------------------------------------------
+   الجهة اليمنى (صندوق تسجيل الدخول - فاتح وأنيق)
+   ------------------------------------------ */
+.login-form-side-box {
+  padding: 45px;
+  background-color: #ffffff;
+  display: flex;
+  align-items: center;
+}
+
+.form-content-wrap {
+  width: 100%;
+}
+
+.sub-tag {
+  font-size: 11px;
+  color: #16968B;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.form-content-wrap h3 {
+  font-size: 24px;
+  font-weight: 800;
+  color: #07356A;
+  margin: 5px 0 4px 0;
+}
+
+.form-sub-desc {
+  font-size: 12.5px;
+  color: #64748b;
+  margin-bottom: 20px;
+}
+
+/* مفتاح التبديل (طالب / إدارة الكلية) */
+.role-switch-box {
+  display: flex;
+  background: #f1f5f9;
+  border-radius: 8px;
+  padding: 4px;
+  margin-bottom: 20px;
+  border: 1px solid #e2e8f0;
+}
+
+.role-tab {
+  flex: 1;
+  padding: 8px;
+  border: none;
+  background: transparent;
+  color: #64748b;
+  font-size: 12.5px;
+  font-weight: 700;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.role-tab.active {
+  background: #07356A;
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(7, 53, 106, 0.25);
+}
+
+/* حقول الإدخال */
+.input-box-group {
+  margin-bottom: 16px;
+}
+
+.input-box-group label {
+  display: block;
+  font-size: 12.5px;
+  color: #334155;
+  margin-bottom: 6px;
+  font-weight: 700;
+}
+
+.input-box-group input {
+  width: 100%;
+  padding: 11px 14px;
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  color: #0f172a;
+  font-size: 13.5px;
+  outline: none;
+  transition: all 0.25s ease;
+  box-sizing: border-box;
+}
+
+.input-box-group input:focus {
+  border-color: #16968B;
+  box-shadow: 0 0 0 3px rgba(22, 150, 139, 0.15);
+  background: #ffffff;
+}
+
+/* زر إظهار وإخفاء كلمة المرور */
+.input-password-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.input-password-wrapper input {
+  width: 100%;
+  padding-left: 42px;
+  box-sizing: border-box;
+}
+
+.toggle-password-btn {
+  position: absolute;
+  left: 12px;
+  background: transparent;
+  border: none;
+  font-size: 16px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  margin: 0;
+  color: #64748b;
+  outline: none;
+  z-index: 2;
+}
+
+.toggle-password-btn:hover {
+  color: #07356A;
+}
+
+.form-extra-opts {
+  display: flex;
+  justify-content: flex-end;
+  font-size: 12px;
+  margin-bottom: 20px;
+}
+
+.forgot-pass-link {
+  color: #16968B;
+  text-decoration: none;
+  font-weight: 700;
+}
+
+.forgot-pass-link:hover {
+  text-decoration: underline;
+}
+
+/* زر إرسال النموذج */
+.submit-login-btn {
+  width: 100%;
+  padding: 12px;
+  background-color: #07356A;
+  color: #ffffff;
+  border: none;
+  border-radius: 8px;
+  font-size: 14.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.25s ease;
+  box-shadow: 0 4px 15px rgba(7, 53, 106, 0.2);
+}
+
+.submit-login-btn:hover {
+  background-color: #036CBD;
+  transform: translateY(-2px);
+}
+
+/* ------------------------------------------
+   تنسيقات إشعار التنبيه (Toast Notification)
+   ------------------------------------------ */
+.toast-notification {
+  position: fixed;
+  top: 25px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background-color: #ffffff;
+  border: 1px solid #16968B;
+  border-right: 4px solid #16968B;
+  padding: 14px 20px;
+  border-radius: 12px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12);
+  color: #0f172a;
+  width: max-content;
+  max-width: 90%;
+  animation: slideDown 0.3s ease-out forwards;
+}
+
+@keyframes slideDown {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -20px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+
+.toast-icon {
+  font-size: 20px;
+  flex-shrink: 0;
+}
+
+.toast-content {
+  text-align: right;
+}
+
+.toast-content h4 {
+  margin: 0 0 3px 0;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #16968B;
+}
+
+.toast-content p {
+  margin: 0;
+  font-size: 11.5px;
+  color: #475569;
+  line-height: 1.4;
+}
+
+.toast-close-btn {
+  background: transparent;
+  border: none;
+  color: #94a3b8;
+  font-size: 14px;
+  cursor: pointer;
+  margin-right: 15px;
+  margin-left: 0;
+  padding: 2px 6px;
+  transition: color 0.2s;
+  flex-shrink: 0;
+}
+
+.toast-close-btn:hover {
+  color: #0f172a;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .main-login-card::before {
+    animation: none;
+  }
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .main-login-card {
+    grid-template-columns: 1fr;
+  }
+  .login-hero-side {
+    display: none;
+  }
+}

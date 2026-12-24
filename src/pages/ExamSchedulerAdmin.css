@@ -1,0 +1,44 @@
+/* ==========================================
+   تنسيقات صفحة جدولة الامتحانات الذكية (Exam Scheduler)
+   ========================================== */
+
+.exam-admin-container {
+  width: 100%;
+}
+
+.date-badge {
+  background: #e0f2fe;
+  color: #0369a1;
+  padding: 4px 8px;
+  border-radius: 6px;
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+.risk-tag-zero {
+  background: #dcfce7;
+  color: #15803d;
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-size: 11.5px;
+  font-weight: 700;
+  display: inline-block;
+}
+
+.btn-approve-exams {
+  background: #16968B;
+  color: #ffffff;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 8px;
+  font-weight: 700;
+  font-size: 12.5px;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(22, 150, 139, 0.2);
+  transition: all 0.2s ease;
+}
+
+.btn-approve-exams:hover {
+  background: #07356A;
+  transform: translateY(-1px);
+}

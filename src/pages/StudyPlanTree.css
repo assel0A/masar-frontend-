@@ -1,0 +1,1011 @@
+/* ==========================================
+   تنسيقات الخريطة الشجرية ذات الصناديق المتتالية عمودياً
+   ========================================== */
+
+.interactive-tree-page {
+  width: 100%;
+}
+
+.tree-top-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-bottom: 14px;
+}
+
+.tree-controls-group {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+/* زر متطلبات الجامعة الإجبارية */
+.uni-mandatory-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #07356A;
+  color: #ffffff;
+  border: none;
+  padding: 8px 14px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 3px 10px rgba(7, 53, 106, 0.2);
+  transition: transform 0.18s ease, background 0.18s ease;
+}
+
+.uni-mandatory-btn:hover {
+  background: #0d4a8f;
+  transform: translateY(-1px);
+}
+
+/* زر متطلبات الجامعة الاختيارية */
+.uni-electives-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: linear-gradient(135deg, #07356A 0%, #16968B 100%);
+  color: #ffffff;
+  border: none;
+  padding: 8px 14px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 3px 10px rgba(7, 53, 106, 0.2);
+  transition: transform 0.18s ease;
+}
+
+.uni-electives-btn:hover {
+  transform: translateY(-1px);
+}
+
+.electives-progress-chip {
+  background: rgba(255, 255, 255, 0.22);
+  padding: 2px 8px;
+  border-radius: 12px;
+  font-size: 11.5px;
+}
+
+.major-switcher-select {
+  padding: 8px 14px;
+  border-radius: 10px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #07356A;
+  font-weight: 700;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.zoom-buttons-box {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: #ffffff;
+  padding: 5px 10px;
+  border-radius: 10px;
+  border: 1px solid #cbd5e1;
+}
+
+.zoom-buttons-box button {
+  background: #f1f5f9;
+  border: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 700;
+  color: #07356A;
+}
+
+.zoom-buttons-box span {
+  font-size: 12px;
+  font-weight: 700;
+  color: #334155;
+  min-width: 40px;
+  text-align: center;
+}
+
+/* شريط مفتاح الألوان (Legend) */
+.tree-legend-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  background: #ffffff;
+  padding: 10px 16px;
+  border-radius: 12px;
+  border: 1px solid #e2e8f0;
+  margin-bottom: 16px;
+}
+
+.legend-statuses, .legend-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #334155;
+}
+
+.legend-pill {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.legend-pill .dot {
+  width: 13px;
+  height: 13px;
+  border-radius: 4px;
+  display: inline-block;
+}
+
+.dot.passed { background: #16a34a; }
+.dot.failed { background: #dc2626; }
+.dot.current { background: #64748b; }
+.dot.available { background: #0284c7; }
+.dot.locked { background: #ffffff; border: 1.5px solid #94a3b8; }
+
+.meta-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  display: inline-block;
+  margin-left: 4px;
+}
+
+.meta-dot.mandatory { background: #16a34a; }
+.meta-dot.elective { background: #ef4444; }
+
+.meta-lab-sample {
+  background: #07356A;
+  color: #ffffff;
+  font-size: 10px;
+  padding: 2px 7px;
+  border-radius: 4px;
+}
+
+/* ==========================================
+   حاوية المسارات المتتالية عمودياً
+   ========================================== */
+.vertical-stacked-board {
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+  border-radius: 16px;
+  padding: 18px;
+  width: 100%;
+  box-sizing: border-box;
+  box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.03);
+}
+
+.stacked-board-canvas {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  transition: transform 0.2s ease;
+}
+
+.board-plan-banner {
+  background: linear-gradient(135deg, #07356A 0%, #0d4a8f 100%);
+  color: #ffffff;
+  font-weight: 800;
+  font-size: 15px;
+  padding: 11px 32px;
+  border-radius: 12px;
+  margin-bottom: 18px;
+  box-shadow: 0 4px 12px rgba(7, 53, 106, 0.2);
+  border-bottom: 3px solid #16968B;
+}
+
+.stacked-tracks-column {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  width: 100%;
+  direction: rtl;
+}
+
+.track-section-box {
+  width: 100%;
+  box-sizing: border-box;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  padding: 14px 12px 20px 12px;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+  overflow-x: auto;
+}
+
+.track-section-label {
+  font-size: 13px;
+  font-weight: 800;
+  color: #07356A;
+  background: #f1f5f9;
+  padding: 7px 14px;
+  border-radius: 8px;
+  margin-bottom: 16px;
+  text-align: right;
+  border-right: 4px solid #16968B;
+}
+
+.track-tree-center {
+  display: flex;
+  justify-content: center;
+  min-width: max-content;
+  margin: 0 auto;
+}
+
+/* ==========================================
+   خطوط الربط الهرمية داخل كل صندوق مسار (RTL)
+   ========================================== */
+.org-node-wrapper {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 16px 3px 0 3px;
+}
+
+.track-tree-center > .org-node-wrapper {
+  padding-top: 0;
+}
+
+.track-tree-center > .org-node-wrapper::before,
+.track-tree-center > .org-node-wrapper::after {
+  display: none;
+}
+
+.org-node-wrapper::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 100%;
+  height: 2px;
+  background: #94a3b8;
+}
+
+.org-node-wrapper:first-child::before {
+  right: 50%;
+  width: 50%;
+}
+
+.org-node-wrapper:last-child::before {
+  right: 0;
+  width: 50%;
+}
+
+.org-node-wrapper:only-child::before {
+  display: none;
+}
+
+.org-node-wrapper::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 50%;
+  transform: translateX(50%);
+  width: 2px;
+  height: 16px;
+  background: #94a3b8;
+}
+
+.org-children-row {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding-top: 16px;
+  direction: rtl;
+}
+
+.org-children-row::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 50%;
+  transform: translateX(50%);
+  width: 2px;
+  height: 16px;
+  background: #94a3b8;
+}
+
+/* ==========================================
+   عمود مكدّس للمواد النهائية (2 أو 3 مواد)
+   ========================================== */
+.org-leaf-stack-wrapper {
+  position: relative;
+  padding-top: 16px;
+}
+
+.org-leaf-stack-wrapper::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 50%;
+  transform: translateX(50%);
+  width: 2px;
+  height: 16px;
+  background: #94a3b8;
+}
+
+.org-leaf-stack-1col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.leaf-stack-stem {
+  width: 2px;
+  height: 12px;
+  background: #94a3b8;
+}
+
+/* ==========================================
+   عمود مزدوج بعمود فقري وسطي للتفرعات الكثيفة (4+ مواد نهائية)
+   ========================================== */
+.org-leaf-grid-2col {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(2, 92px);
+  gap: 10px 14px;
+  padding-top: 16px;
+  justify-content: center;
+}
+
+.org-leaf-grid-2col::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 50%;
+  transform: translateX(50%);
+  width: 2px;
+  bottom: 26px;
+  background: #94a3b8;
+}
+
+.org-leaf-grid-item {
+  position: relative;
+  display: flex;
+  justify-content: center;
+}
+
+.org-leaf-grid-item:nth-child(odd)::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: -7px;
+  width: 7px;
+  height: 2px;
+  background: #94a3b8;
+}
+
+.org-leaf-grid-item:nth-child(even)::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  right: -7px;
+  width: 7px;
+  height: 2px;
+  background: #94a3b8;
+}
+
+.org-leaf-grid-item:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+
+.org-leaf-grid-item:last-child:nth-child(odd)::after {
+  display: none;
+}
+
+/* ==========================================
+   بطاقة المادة المدمجة
+   ========================================== */
+.org-course-card {
+  position: relative;
+  width: 92px;
+  min-height: 60px;
+  padding: 5px 5px;
+  border-radius: 9px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  text-align: center;
+  cursor: pointer;
+  transition: transform 0.16s ease, box-shadow 0.16s ease;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.08);
+  user-select: none;
+}
+
+.org-course-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.16);
+  z-index: 5;
+}
+
+.org-card-top {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 8.5px;
+  font-weight: 800;
+  opacity: 0.92;
+  margin-bottom: 3px;
+}
+
+.org-course-code {
+  font-family: monospace;
+  background: rgba(0, 0, 0, 0.16);
+  padding: 1px 4px;
+  border-radius: 4px;
+}
+
+.status-locked .org-course-code {
+  background: #f1f5f9;
+  color: #07356A;
+}
+
+.org-course-title {
+  font-size: 9.8px;
+  font-weight: 700;
+  line-height: 1.26;
+}
+
+/* ==========================================
+   شارة + مختبر بنفس ألوان دليل الحالات (Legend) تماماً
+   ========================================== */
+.org-lab-pill {
+  display: inline-block;
+  margin-top: 6px;
+  padding: 2px 6px;
+  border-radius: 6px;
+  font-size: 9px;
+  font-weight: 800;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: 0 2px 4px rgba(15, 23, 42, 0.14);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.org-lab-pill:hover {
+  transform: scale(1.06);
+  box-shadow: 0 4px 8px rgba(15, 23, 42, 0.24);
+}
+
+/* 1. ناجح بها (أخضر) */
+.org-lab-pill.lab-status-passed {
+  background: #16a34a;
+  border: 1.5px solid #bbf7d0;
+  color: #ffffff;
+}
+
+/* 2. راسب بها (أحمر) */
+.org-lab-pill.lab-status-failed {
+  background: #dc2626;
+  border: 1.5px solid #fecaca;
+  color: #ffffff;
+}
+
+/* 3. الفصل الحالي (سكني مزرق - نفس لون بطاقة الفصل الحالي) */
+.org-lab-pill.lab-status-current {
+  background: #64748b;
+  border: 1.5px solid #e2e8f0;
+  color: #ffffff;
+}
+
+/* 4. متاحة للتنزيل (أزرق) */
+.org-lab-pill.lab-status-available {
+  background: #0284c7;
+  border: 1.5px solid #bae6fd;
+  color: #ffffff;
+}
+
+/* 5. مغلقة - بانتظار متطلب (أبيض بإطار سكني ونص داكن) */
+.org-lab-pill.lab-status-locked {
+  background: #ffffff;
+  border: 1.5px solid #94a3b8;
+  color: #334155;
+  box-shadow: none;
+}
+
+/* شبكة البطاقات المساندة في الصندوق السفلي */
+.standalone-cards-grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+}
+
+.standalone-card {
+  width: 148px;
+}
+
+/* ألوان الحالات الخمس */
+.org-course-card.status-passed {
+  background: #16a34a;
+  color: #ffffff;
+  border: 1.5px solid #15803d;
+}
+
+.org-course-card.status-failed {
+  background: #dc2626;
+  color: #ffffff;
+  border: 1.5px solid #b91c1c;
+}
+
+.org-course-card.status-current {
+  background: #64748b;
+  color: #ffffff;
+  border: 1.5px solid #475569;
+}
+
+.org-course-card.status-available {
+  background: #0284c7;
+  color: #ffffff;
+  border: 1.5px solid #0369a1;
+  box-shadow: 0 0 10px rgba(2, 132, 199, 0.3);
+}
+
+.org-course-card.status-locked {
+  background: #ffffff;
+  color: #1e293b;
+  border: 1.5px solid #cbd5e1;
+}
+
+/* نقطة إجباري / اختياري */
+.course-type-dot {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 1.5px solid #ffffff;
+}
+
+.course-type-dot.mandatory { background: #22c55e; }
+.course-type-dot.elective { background: #ef4444; }
+
+.tree-footer-notes {
+  margin-top: 14px;
+  display: flex;
+  gap: 20px;
+  flex-wrap: wrap;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #07356A;
+}
+
+/* ==========================================
+   النوافذ المنبثقة (تفاصيل المادة + متطلبات الجامعة)
+   ========================================== */
+.tree-modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: 16px;
+}
+
+.tree-modal-box {
+  background: #ffffff;
+  border-radius: 16px;
+  width: 100%;
+  max-width: 450px;
+  padding: 22px;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.22);
+}
+
+.tree-modal-box.electives-modal-wide {
+  max-width: 680px;
+  max-height: 85vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.tree-modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  border-bottom: 1px solid #e2e8f0;
+  padding-bottom: 12px;
+  margin-bottom: 14px;
+}
+
+.modal-course-code {
+  background: #e0f2fe;
+  color: #0369a1;
+  padding: 2px 8px;
+  border-radius: 6px;
+  font-size: 11.5px;
+  font-weight: 800;
+}
+
+.tree-modal-header h3 {
+  margin: 6px 0 0 0;
+  color: #07356A;
+  font-size: 17px;
+}
+
+.modal-close-x {
+  background: #f1f5f9;
+  border: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.detail-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 9px 0;
+  border-bottom: 1px dashed #e2e8f0;
+  font-size: 13px;
+  gap: 12px;
+}
+
+.detail-row span {
+  color: #64748b;
+}
+
+.detail-row strong {
+  color: #07356A;
+  text-align: left;
+}
+
+.electives-summary-strip {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.el-stat-item {
+  padding: 10px 14px;
+  border-radius: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.el-stat-item.passed {
+  background: #dcfce7;
+  border: 1px solid #86efac;
+  color: #166534;
+}
+
+.el-stat-item.remaining {
+  background: #e0f2fe;
+  border: 1px solid #7dd3fc;
+  color: #07356A;
+}
+
+.el-stat-item span {
+  font-size: 11.5px;
+}
+
+.el-stat-item strong {
+  font-size: 14px;
+}
+
+.electives-filter-tabs {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+
+.electives-filter-tabs button {
+  padding: 6px 14px;
+  border-radius: 20px;
+  border: 1px solid #cbd5e1;
+  background: #f8fafc;
+  color: #475569;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.electives-filter-tabs button.active {
+  background: #07356A;
+  color: #ffffff;
+  border-color: #07356A;
+}
+
+.electives-packages-scroll {
+  overflow-y: auto;
+  padding-left: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.package-group-title {
+  margin: 0 0 8px 0;
+  font-size: 13.5px;
+  color: #07356A;
+  background: #f1f5f9;
+  padding: 6px 12px;
+  border-radius: 8px;
+}
+
+.elective-courses-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.elective-course-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 9px 12px;
+  border-radius: 9px;
+  border: 1px solid #e2e8f0;
+  font-size: 12.5px;
+}
+
+.elective-course-row.is-passed {
+  background: #f0fdf4;
+  border-color: #bbf7d0;
+}
+
+.elective-course-row.is-failed {
+  background: #fef2f2;
+  border-color: #fecaca;
+}
+
+.elective-course-row.is-current {
+  background: #f1f5f9;
+  border-color: #cbd5e1;
+}
+
+.elective-course-row.is-locked {
+  background: #f8fafc;
+  border-color: #e2e8f0;
+  opacity: 0.78;
+}
+
+.el-course-main {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.el-course-code {
+  font-family: monospace;
+  font-weight: 800;
+  color: #16968B;
+  background: #ffffff;
+  padding: 2px 6px;
+  border-radius: 5px;
+  border: 1px solid #cbd5e1;
+}
+
+.el-prereq-tag {
+  background: #fef3c7;
+  color: #92400e;
+  padding: 1px 6px;
+  border-radius: 5px;
+  font-size: 10.5px;
+}
+
+.el-course-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.el-hours {
+  color: #64748b;
+  font-size: 11.5px;
+}
+
+.el-status-badge {
+  padding: 3px 9px;
+  border-radius: 12px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.el-status-badge.passed {
+  background: #16a34a;
+  color: #ffffff;
+}
+
+.el-status-badge.failed {
+  background: #dc2626;
+  color: #ffffff;
+}
+
+.el-status-badge.current {
+  background: #64748b;
+  color: #ffffff;
+}
+
+.el-status-badge.available {
+  background: #0284c7;
+  color: #ffffff;
+}
+
+.el-status-badge.locked {
+  background: #e2e8f0;
+  color: #475569;
+}
+
+/* ==========================================
+   شريط المسار القابل للطيّ والتوسيع (Accordion)
+   ========================================== */
+.track-accordion-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  cursor: pointer;
+  user-select: none;
+  transition: background-color 0.18s ease;
+}
+
+.track-accordion-bar:hover {
+  background-color: #e2e8f0;
+}
+
+.track-chevron-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #07356A;
+  border: 1px solid #cbd5e1;
+  flex-shrink: 0;
+  transition: transform 0.22s ease, background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+}
+
+.track-accordion-bar:hover .track-chevron-badge {
+  background: #07356A;
+  color: #ffffff;
+  border-color: #07356A;
+}
+
+/* دوران السهم للأسفل عند الطيّ */
+.track-chevron-badge.is-collapsed {
+  transform: rotate(180deg);
+}
+
+/* تقليل المسافة السفلية للصندوق عندما يكون مطوياً */
+.track-section-box.is-collapsed {
+  padding-bottom: 14px;
+}
+
+.track-section-box.is-collapsed .track-accordion-bar {
+  margin-bottom: 0;
+}
+
+/* ==========================================
+   تنسيق تبويبات المساق النظري والمختبر العملي داخل النافذة
+   ========================================== */
+.modal-course-lab-tabs {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 14px 0 12px;
+  padding: 5px;
+  background: #f1f5f9;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  direction: rtl;
+}
+
+.modal-subtab-btn {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 10px 14px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  background: transparent;
+  color: #475569;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.modal-subtab-btn:hover:not(.active) {
+  background: rgba(255, 255, 255, 0.65);
+  color: #07356A;
+}
+
+/* حالة التفعيل للمساق النظري */
+.modal-subtab-btn.active {
+  background: #ffffff;
+  color: #07356A;
+  font-weight: 800;
+  border-color: rgba(7, 53, 106, 0.15);
+  box-shadow: 0 3px 10px rgba(7, 53, 106, 0.1);
+}
+
+/* تمييز حالة التفعيل للمختبر العملي بلون مسار الفيروزي */
+.modal-subtab-btn:nth-child(2).active {
+  background: #f0fdfa;
+  color: #0f766e;
+  border-color: rgba(22, 150, 139, 0.3);
+  box-shadow: 0 3px 10px rgba(22, 150, 139, 0.14);
+}
+
+@media (max-width: 480px) {
+  .modal-course-lab-tabs {
+    flex-direction: column;
+  }
+
+  .modal-subtab-btn {
+    width: 100%;
+  }
+}
+/* تحديث قاعدة جذر الشجرة لتشمل الشجرات المتجاورة داخل نفس الصندوق */
+.track-tree-center > .org-node-wrapper,
+.track-tree-branch > .org-node-wrapper {
+  padding-top: 0;
+}
+
+.track-tree-center > .org-node-wrapper::before,
+.track-tree-center > .org-node-wrapper::after,
+.track-tree-branch > .org-node-wrapper::before,
+.track-tree-branch > .org-node-wrapper::after {
+  display: none;
+}
+
+/* حاوية عرض مسارين أو أكثر جنباً إلى جنب داخل نفس الصندوق */
+.track-trees-multi-row {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 36px;
+  min-width: max-content;
+  margin: 0 auto;
+  padding: 4px 12px;
+  direction: rtl;
+}
+
+.track-tree-branch {
+  display: flex;
+  justify-content: center;
+}
+
+/* فاصل عمودي خفيف وأنيق بين شجرتي الرياضيات */
+.track-subtrees-divider {
+  width: 1.5px;
+  align-self: stretch;
+  min-height: 140px;
+  background: linear-gradient(
+    to bottom,
+    transparent,
+    #cbd5e1 15%,
+    #cbd5e1 85%,
+    transparent
+  );
+}

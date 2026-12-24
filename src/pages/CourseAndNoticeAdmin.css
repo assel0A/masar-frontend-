@@ -1,0 +1,226 @@
+.admin-notices-container {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.page-header-admin h2 {
+  color: #07356A;
+  margin: 0 0 4px 0;
+  font-size: 20px;
+}
+
+.page-header-admin p {
+  color: #64748b;
+  margin: 0;
+  font-size: 13px;
+}
+
+.admin-notices-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+
+@media (max-width: 992px) {
+  .admin-notices-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.admin-card {
+  background: #ffffff;
+  border-radius: 16px;
+  padding: 22px;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+}
+
+.admin-card h3 {
+  color: #07356A;
+  margin: 0 0 16px 0;
+  font-size: 16px;
+  border-bottom: 2px solid #f1f5f9;
+  padding-bottom: 10px;
+}
+
+.notice-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.form-group label {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #334155;
+}
+
+.form-group input, .form-group select, .form-group textarea {
+  padding: 10px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font-size: 13px;
+  outline: none;
+}
+
+.form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+  border-color: #16968B;
+}
+
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.form-checkbox-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+  color: #07356A;
+  font-weight: 700;
+}
+
+.form-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.save-notice-btn {
+  background: #16968B;
+  color: #fff;
+  border: none;
+  padding: 10px 20px;
+  border-radius: 8px;
+  font-weight: 700;
+  cursor: pointer;
+  flex: 1;
+}
+
+.cancel-btn {
+  background: #f1f5f9;
+  color: #64748b;
+  border: none;
+  padding: 10px 16px;
+  border-radius: 8px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* قائمة الإعلانات لدى الأدمن */
+.notices-admin-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  max-height: 550px;
+  overflow-y: auto;
+}
+
+.admin-notice-item {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 14px;
+  position: relative;
+}
+
+.admin-notice-item.pinned-item {
+  border-right: 4px solid #16968B;
+  background: #f0fdf4;
+}
+
+.item-header {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 8px;
+  font-size: 11.5px;
+}
+
+.category-tag {
+  background: #e0f2fe;
+  color: #0369a1;
+  padding: 2px 8px;
+  border-radius: 6px;
+  font-weight: 700;
+}
+
+.pin-badge {
+  background: #fef3c7;
+  color: #b45309;
+  padding: 2px 8px;
+  border-radius: 6px;
+  font-weight: 700;
+}
+
+.notice-date {
+  color: #64748b;
+  margin-right: auto;
+}
+
+.admin-notice-item h4 {
+  margin: 0 0 6px 0;
+  color: #07356A;
+  font-size: 14px;
+}
+
+.notice-desc {
+  font-size: 12.5px;
+  color: #475569;
+  margin: 0 0 8px 0;
+}
+
+.notice-location {
+  font-size: 11.5px;
+  color: #16968B;
+  font-weight: 700;
+  margin-bottom: 10px;
+}
+
+.item-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.edit-btn, .delete-btn {
+  border: none;
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.edit-btn { background: #eff6ff; color: #2563eb; }
+.delete-btn { background: #fef2f2; color: #dc2626; }
+.notice-link-preview-wrap {
+  margin-top: 10px;
+}
+
+.notice-link-preview-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #eff6ff;
+  color: #1d4ed8;
+  border: 1px solid #bfdbfe;
+  padding: 6px 14px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+  transition: background 0.15s ease;
+}
+
+.notice-link-preview-btn:hover {
+  background: #dbeafe;
+}

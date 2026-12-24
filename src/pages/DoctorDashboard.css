@@ -1,0 +1,511 @@
+.doctor-dashboard-container {
+  width: 100%;
+}
+
+.load-indicator-pill {
+  background: #e0f2fe;
+  color: #07356A;
+  padding: 8px 16px;
+  border-radius: 20px;
+  font-size: 13px;
+  border: 1px solid #bae6fd;
+}
+
+.load-indicator-pill.over {
+  background: #fef2f2;
+  color: #dc2626;
+  border-color: #fecaca;
+}
+
+.doctor-save-banner {
+  background: #dcfce7;
+  color: #166534;
+  border: 1px solid #86efac;
+  padding: 12px 18px;
+  border-radius: 12px;
+  font-size: 13.5px;
+  font-weight: 700;
+  margin-bottom: 20px;
+}
+
+.doctor-grid-two-cols {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+  gap: 20px;
+}
+
+.doc-form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.doc-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.doc-field.full-span {
+  grid-column: 1 / -1;
+}
+
+.doc-field label, .doc-section-label {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #07356A;
+}
+
+.doc-field input,
+.doc-field select,
+.doc-field textarea {
+  padding: 9px 12px;
+  border-radius: 8px;
+  border: 1px solid #cbd5e1;
+  font-size: 13px;
+  color: #1e293b;
+  background: #f8fafc;
+  outline: none;
+  font-family: inherit;
+}
+
+.doc-field input:focus,
+.doc-field select:focus,
+.doc-field textarea:focus {
+  border-color: #16968B;
+  background: #ffffff;
+}
+
+/* بطاقات اختيار الفترة (صباحي / مسائي) */
+.shift-options-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.shift-card {
+  border: 1.5px solid #e2e8f0;
+  background: #f8fafc;
+  border-radius: 12px;
+  padding: 12px 8px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.shift-card:hover {
+  border-color: #94a3b8;
+}
+
+.shift-card.active {
+  border-color: #16968B;
+  background: #f0fdfa;
+  box-shadow: 0 4px 10px rgba(22, 150, 139, 0.12);
+}
+
+.shift-icon {
+  font-size: 22px;
+}
+
+.shift-card strong {
+  font-size: 12.5px;
+  color: #07356A;
+}
+
+.shift-card small {
+  font-size: 10.5px;
+  color: #64748b;
+}
+
+/* شبكة اختيار المواد */
+.courses-picker-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 12px;
+  margin-top: 14px;
+}
+
+.doc-course-item {
+  border: 1.5px solid #e2e8f0;
+  background: #f8fafc;
+  border-radius: 12px;
+  padding: 12px 14px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.doc-course-item:hover {
+  border-color: #cbd5e1;
+  background: #ffffff;
+}
+
+.doc-course-item.selected {
+  border-color: #07356A;
+  background: #eff6ff;
+}
+
+.doc-course-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 6px;
+}
+
+.doc-course-code {
+  font-family: monospace;
+  font-size: 11.5px;
+  font-weight: 800;
+  color: #16968B;
+}
+
+.doc-course-name {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #07356A;
+  margin-bottom: 4px;
+}
+
+.doc-course-hours {
+  font-size: 11.5px;
+  color: #64748b;
+}
+
+.sections-counter-box {
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px dashed #bfdbfe;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  color: #07356A;
+}
+
+.sections-counter-box button {
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  border: 1px solid #93c5fd;
+  background: #ffffff;
+  color: #07356A;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.load-warning-msg {
+  margin-top: 14px;
+  background: #fef2f2;
+  color: #dc2626;
+  padding: 10px 14px;
+  border-radius: 8px;
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+.doc-submit-row {
+  margin-top: 20px;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.btn-save-doc-prefs {
+  background: linear-gradient(135deg, #07356A 0%, #16968B 100%);
+  color: #ffffff;
+  border: none;
+  padding: 12px 24px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(7, 53, 106, 0.2);
+  transition: transform 0.2s ease;
+}
+
+.btn-save-doc-prefs:hover {
+  transform: translateY(-1px);
+}
+/* شارة البيانات الثابتة وصناديق القراءة فقط */
+.readonly-badge {
+  background: #f1f5f9;
+  color: #475569;
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 8px;
+  border: 1px solid #cbd5e1;
+}
+
+.readonly-field-box {
+  padding: 9px 12px;
+  border-radius: 8px;
+  border: 1px solid #e2e8f0;
+  background: #f1f5f9;
+  color: #334155;
+  font-size: 13px;
+  font-weight: 700;
+  user-select: none;
+}
+
+.readonly-field-box.highlight-load {
+  background: #e0f2fe;
+  border-color: #bae6fd;
+  color: #07356A;
+}
+
+.overtime-tag {
+  font-size: 11.5px;
+  color: #16968B;
+  font-weight: 700;
+}
+
+/* صندوق التحكم بالعمل الإضافي */
+.overtime-control-box {
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  padding: 10px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.overtime-checkbox-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 700;
+  color: #07356A;
+}
+
+.overtime-checkbox-label input[type="checkbox"] {
+  width: 17px;
+  height: 17px;
+  accent-color: #16968B;
+  cursor: pointer;
+}
+
+.overtime-hours-selector {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 8px;
+  border-top: 1px dashed #cbd5e1;
+  font-size: 12.5px;
+  color: #334155;
+}
+
+.overtime-hours-selector select {
+  padding: 6px 10px;
+  border-radius: 7px;
+  border: 1px solid #16968B;
+  background: #ffffff;
+  font-weight: 700;
+  color: #07356A;
+}
+/* شارة النصاب عند التفرغ العلمي أو الإجازة */
+.load-indicator-pill.unavailable {
+  background: #fef3c7;
+  color: #92400e;
+  border-color: #fde68a;
+}
+
+/* أزرار اختيار حالة الدوام (متاح / تفرغ علمي / إجازة) */
+.availability-options-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.avail-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px 8px;
+  border-radius: 10px;
+  border: 1.5px solid #cbd5e1;
+  background: #f8fafc;
+  color: #334155;
+  font-size: 12.5px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.avail-btn:hover {
+  border-color: #94a3b8;
+}
+
+.avail-btn.active-available {
+  background: #dcfce7;
+  border-color: #16a34a;
+  color: #166534;
+  box-shadow: 0 2px 8px rgba(22, 163, 74, 0.15);
+}
+
+.avail-btn.active-unavailable {
+  background: #fef3c7;
+  border-color: #d97706;
+  color: #92400e;
+  box-shadow: 0 2px 8px rgba(217, 119, 6, 0.15);
+}
+
+/* تنبيه القفل عند اختيار التفرغ أو الإجازة */
+.unavailable-lock-banner {
+  background: #fffbeb;
+  border: 1px solid #f59e0b;
+  color: #92400e;
+  padding: 10px 14px;
+  border-radius: 10px;
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+/* تعطيل الأقسام بالكامل ومنع التفاعل معها */
+.locked-section {
+  opacity: 0.42;
+  pointer-events: none;
+  filter: grayscale(45%);
+  user-select: none;
+  transition: opacity 0.25s ease;
+}
+/* شارة النصاب عند اكتماله بالكامل */
+.load-indicator-pill.full {
+  background: #dcfce7;
+  color: #166534;
+  border-color: #86efac;
+}
+
+/* بانر إغلاق الخيارات عند اكتمال النصاب */
+.load-limit-reached-banner {
+  background: #eff6ff;
+  border: 1.5px solid #3b82f6;
+  color: #1e40af;
+  padding: 11px 15px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 700;
+  margin-bottom: 14px;
+  line-height: 1.5;
+}
+
+/* مظهر البطاقة المقفلة بعد اكتمال ساعات النصاب */
+.doc-course-item.locked-by-load {
+  opacity: 0.45;
+  background: #f1f5f9;
+  border-color: #cbd5e1;
+  cursor: not-allowed;
+  filter: grayscale(40%);
+}
+
+.doc-course-item.locked-by-load:hover {
+  transform: none;
+  box-shadow: none;
+  border-color: #cbd5e1;
+}
+
+/* تعطيل زر (+) عند اكتمال النصاب */
+.sections-counter-box button.btn-section-locked,
+.sections-counter-box button:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+  background: #cbd5e1;
+  color: #64748b;
+}
+
+/* تعطيل زر الحفظ في حال وجود تعارض بالساعات */
+.btn-save-doc-prefs:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.doc-courses-card {
+  margin-top: 20px;
+}
+
+.doc-courses-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.doc-search-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.doc-course-search-input {
+  width: 250px;
+  padding: 9px 14px 9px 32px;
+  border-radius: 10px;
+  border: 1.5px solid #cbd5e1;
+  font-size: 13px;
+  font-weight: 600;
+  color: #07356A;
+  background: #f8fafc;
+  transition: border-color 0.18s ease, background 0.18s ease;
+}
+
+.doc-course-search-input:focus {
+  outline: none;
+  border-color: #16968B;
+  background: #ffffff;
+}
+
+.doc-clear-search-btn {
+  position: absolute;
+  left: 9px;
+  background: none;
+  border: none;
+  color: #64748b;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+  padding: 2px 5px;
+}
+
+.doc-clear-search-btn:hover {
+  color: #dc2626;
+}
+
+.doc-filter-selected-btn {
+  background: #f1f5f9;
+  color: #07356A;
+  border: 1.5px solid #cbd5e1;
+  padding: 9px 14px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+
+.doc-filter-selected-btn:hover:not(:disabled) {
+  border-color: #07356A;
+}
+
+.doc-filter-selected-btn.active {
+  background: #07356A;
+  color: #ffffff;
+  border-color: #07356A;
+}
+
+.doc-no-courses-msg {
+  text-align: center;
+  padding: 28px 16px;
+  color: #64748b;
+  font-size: 14px;
+  font-weight: 600;
+  background: #f8fafc;
+  border-radius: 12px;
+  border: 1px dashed #cbd5e1;
+}

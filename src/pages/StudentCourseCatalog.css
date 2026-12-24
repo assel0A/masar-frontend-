@@ -1,0 +1,534 @@
+/* ==========================================
+   تنسيقات صفحة الجريدة الدراسية للطالب
+   ========================================== */
+
+.scc-container {
+  width: 100%;
+  direction: rtl;
+}
+
+.scc-header-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.scc-page-title {
+  margin: 0 0 6px 0;
+  font-size: 23px;
+  font-weight: 800;
+  color: #07356A;
+}
+
+.scc-page-subtitle {
+  margin: 0;
+  font-size: 13.5px;
+  color: #64748b;
+}
+
+.scc-count-badge {
+  background: #e0f2fe;
+  border: 1px solid #7dd3fc;
+  color: #07356A;
+  padding: 9px 16px;
+  border-radius: 12px;
+  font-size: 13.5px;
+  font-weight: 700;
+}
+
+/* البطاقة الأساسية */
+.scc-card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  padding: 22px;
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+}
+
+/* بطاقة الانتظار قبل نشر الجريدة */
+.scc-pending-card {
+  text-align: center;
+  padding: 52px 20px;
+  border-top: 4px solid #07356A;
+}
+
+.scc-pending-icon {
+  font-size: 46px;
+  margin-bottom: 12px;
+}
+
+.scc-pending-title {
+  color: #07356A;
+  margin: 0 0 8px 0;
+  font-size: 19px;
+  font-weight: 800;
+}
+
+.scc-pending-desc {
+  color: #64748b;
+  font-size: 14px;
+  max-width: 480px;
+  margin: 0 auto;
+  line-height: 1.6;
+}
+
+/* شريط البحث والفلترة */
+.scc-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding-bottom: 16px;
+  margin-bottom: 18px;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.scc-search-box {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex: 1;
+  min-width: 240px;
+  max-width: 380px;
+}
+
+.scc-search-input {
+  width: 100%;
+  padding: 9px 14px 9px 32px;
+  border-radius: 10px;
+  border: 1.5px solid #cbd5e1;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #07356A;
+  background: #f8fafc;
+  transition: border-color 0.18s ease, background 0.18s ease;
+}
+
+.scc-search-input:focus {
+  outline: none;
+  border-color: #16968B;
+  background: #ffffff;
+}
+
+.scc-clear-btn {
+  position: absolute;
+  left: 10px;
+  background: none;
+  border: none;
+  color: #64748b;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.scc-clear-btn:hover {
+  color: #dc2626;
+}
+
+.scc-filter-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #07356A;
+}
+
+.scc-days-select {
+  padding: 9px 14px;
+  border-radius: 10px;
+  border: 1.5px solid #cbd5e1;
+  font-size: 13px;
+  font-weight: 700;
+  color: #07356A;
+  background: #ffffff;
+  cursor: pointer;
+}
+
+/* الجدول */
+.scc-table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.scc-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: center;
+  font-size: 13.5px;
+}
+
+.scc-table thead tr {
+  background: #f1f5f9;
+  color: #07356A;
+  border-bottom: 2px solid #cbd5e1;
+}
+
+.scc-table th {
+  padding: 13px 12px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.scc-table tbody tr {
+  border-bottom: 1px solid #e2e8f0;
+  transition: background 0.15s ease;
+}
+
+.scc-table tbody tr:hover {
+  background: #f8fafc;
+}
+
+.scc-table td {
+  padding: 13px 12px;
+  color: #1e293b;
+  vertical-align: middle;
+}
+
+.scc-code-tag {
+  display: inline-block;
+  font-family: monospace;
+  font-weight: 800;
+  font-size: 12.5px;
+  color: #07356A;
+  background: #f1f5f9;
+  border: 1px solid #cbd5e1;
+  padding: 4px 10px;
+  border-radius: 7px;
+}
+
+.scc-name-cell {
+  font-weight: 800;
+  color: #07356A;
+}
+
+.scc-section-badge {
+  display: inline-block;
+  background: #f1f5f9;
+  color: #334155;
+  font-weight: 700;
+  font-size: 12px;
+  padding: 4px 10px;
+  border-radius: 8px;
+}
+
+.scc-doctor-cell {
+  font-weight: 600;
+  color: #334155;
+}
+
+.scc-days-pill {
+  display: inline-block;
+  background: #e0f2fe;
+  color: #0369a1;
+  font-weight: 800;
+  font-size: 12px;
+  padding: 4px 12px;
+  border-radius: 8px;
+}
+
+.scc-time-cell,
+.scc-room-cell {
+  font-weight: 600;
+  color: #334155;
+  white-space: nowrap;
+}
+
+.scc-empty-row {
+  padding: 28px !important;
+  color: #64748b;
+  font-weight: 600;
+}
+/* ==========================================
+   قسم التحكم بحسابات أعضاء هيئة التدريس
+   ========================================== */
+
+.doctor-control-section {
+  margin-bottom: 24px;
+}
+
+.doctor-summary-badges {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.doc-stat-badge {
+  font-size: 12px;
+  font-weight: 800;
+  padding: 5px 12px;
+  border-radius: 999px;
+}
+
+.doc-stat-badge.total {
+  background: rgba(7, 53, 106, 0.08);
+  color: var(--primary-dark, #07356a);
+}
+
+.doc-stat-badge.available {
+  background: rgba(22, 150, 139, 0.14);
+  color: #0f766e;
+}
+
+.doc-stat-badge.unavailable {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.doctor-inline-alert {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: #f0f9ff;
+  border: 1px solid #bae6fd;
+  color: var(--primary-dark, #07356a);
+  padding: 12px 16px;
+  border-radius: 12px;
+  margin-top: 16px;
+  font-size: 13.5px;
+  font-weight: 700;
+}
+
+.doctor-inline-alert p {
+  margin: 0;
+  flex: 1;
+}
+
+.doctor-inline-alert .alert-close-btn {
+  color: var(--primary-dark, #07356a);
+}
+
+.doctor-control-grid {
+  display: grid;
+  grid-template-columns: 1.35fr 1fr;
+  gap: 20px;
+  margin-top: 20px;
+  align-items: start;
+}
+
+.doctor-picker-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.doctor-field-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.doctor-field-group label,
+.availability-switch-label {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--primary-dark, #07356a);
+}
+
+.doctor-select-input,
+.doctor-reason-input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 11px 14px;
+  border-radius: 10px;
+  border: 1.5px solid var(--border-light, #cbd5e1);
+  background: #ffffff;
+  color: var(--primary-dark, #07356a);
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 700;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.doctor-select-input:focus,
+.doctor-reason-input:focus {
+  border-color: var(--teal-color, #16968b);
+  box-shadow: 0 0 0 3px rgba(22, 150, 139, 0.14);
+}
+
+.availability-segmented {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.seg-btn {
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1.5px solid var(--border-light, #d3e0ea);
+  background: #f8fafc;
+  color: #475569;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.seg-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+
+.seg-btn.seg-available.active {
+  background: rgba(22, 150, 139, 0.14);
+  border-color: var(--teal-color, #16968b);
+  color: #0f766e;
+  box-shadow: 0 4px 12px rgba(22, 150, 139, 0.14);
+}
+
+.seg-btn.seg-unavailable.active {
+  background: #fef2f2;
+  border-color: #dc2626;
+  color: #b91c1c;
+  box-shadow: 0 4px 12px rgba(220, 38, 38, 0.14);
+}
+
+.doctor-warning-note {
+  background: #fffbeb;
+  border: 1px solid #fcd34d;
+  color: #92400e;
+  border-radius: 10px;
+  padding: 11px 14px;
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.6;
+}
+
+.doctor-save-row {
+  display: flex;
+  justify-content: flex-start;
+}
+
+.btn-save-doctor {
+  padding: 11px 24px;
+  background: linear-gradient(135deg, var(--primary-dark, #07356a), var(--teal-color, #16968b));
+  color: #ffffff;
+  border: none;
+  border-radius: 10px;
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform 0.2s ease, opacity 0.2s ease;
+  box-shadow: 0 6px 14px rgba(7, 53, 106, 0.16);
+}
+
+.btn-save-doctor:hover:not(:disabled) {
+  transform: translateY(-2px);
+}
+
+.btn-save-doctor:disabled {
+  background: #cbd5e1;
+  color: #64748b;
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+.doctor-preview-card {
+  background: #f8fafc;
+  border: 1px solid var(--border-light, #d3e0ea);
+  border-radius: 14px;
+  padding: 18px 20px;
+}
+
+.doctor-preview-card.is-available {
+  border-top: 4px solid var(--teal-color, #16968b);
+}
+
+.doctor-preview-card.is-unavailable {
+  border-top: 4px solid #dc2626;
+  background: #fffbfb;
+}
+
+.doctor-preview-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.doctor-preview-name {
+  margin: 0 0 12px 0;
+  font-size: 18px;
+  font-weight: 900;
+  color: var(--primary-dark, #07356a);
+}
+
+.doctor-preview-meta p {
+  margin: 6px 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: #334155;
+}
+
+.doctor-preview-meta strong {
+  color: var(--primary-dark, #07356a);
+}
+
+.doctor-status-pill {
+  display: inline-block;
+  font-size: 11.5px;
+  font-weight: 800;
+  padding: 4px 12px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.doctor-status-pill.available {
+  background: rgba(22, 150, 139, 0.14);
+  color: #0f766e;
+}
+
+.doctor-status-pill.unavailable {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.doctor-table-wrapper {
+  margin-top: 22px;
+}
+
+.doctor-row-selected {
+  background: rgba(22, 150, 139, 0.06);
+}
+
+.doctor-reason-cell {
+  color: var(--text-muted, #5f7083);
+  font-size: 12.5px;
+}
+
+.btn-select-doctor {
+  padding: 6px 14px;
+  background: #ffffff;
+  color: var(--primary-dark, #07356a);
+  border: 1px solid var(--border-light, #cbd5e1);
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.btn-select-doctor:hover {
+  background: rgba(3, 108, 189, 0.08);
+  border-color: var(--blue-bright, #036cbd);
+}
+
+@media (max-width: 768px) {
+  .doctor-control-grid,
+  .availability-segmented {
+    grid-template-columns: 1fr;
+  }
+
+  .btn-save-doctor {
+    width: 100%;
+  }
+}

@@ -1,0 +1,240 @@
+/* ==========================================
+   تنسيقات لوحة شرف الكلية الرسمية (Honor Board)
+   ========================================== */
+
+.honor-board-container {
+  width: 100%;
+}
+
+/* الترويسة الرسمية المستوحاة من لوحة الجامعة */
+.official-honor-header {
+  background: linear-gradient(135deg, #07356A 0%, #0d4a8f 100%);
+  color: #ffffff;
+  text-align: center;
+  padding: 26px 20px;
+  border-radius: 16px;
+  margin-bottom: 20px;
+  border-bottom: 4px solid #16968B;
+  box-shadow: 0 6px 20px rgba(7, 53, 106, 0.15);
+}
+
+.uni-emblem {
+  font-size: 36px;
+  margin-bottom: 6px;
+}
+
+.official-honor-header h2 {
+  font-size: 14px;
+  font-weight: 600;
+  color: #cbd5e1;
+  margin: 0 0 6px 0;
+}
+
+.official-honor-header h1 {
+  font-size: 21px;
+  font-weight: 800;
+  margin: 0 0 10px 0;
+  color: #ffffff;
+}
+
+.criteria-note {
+  display: inline-block;
+  background: rgba(255, 255, 255, 0.12);
+  padding: 5px 14px;
+  border-radius: 20px;
+  font-size: 12px;
+  color: #e2e8f0;
+}
+
+/* بنر تهنئة الطالب الحالي */
+.my-honor-alert-banner {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+  border: 1.5px solid #f59e0b;
+  border-radius: 14px;
+  padding: 14px 20px;
+  margin-bottom: 20px;
+  box-shadow: 0 4px 12px rgba(245, 158, 11, 0.12);
+}
+
+.celebrate-icon {
+  font-size: 30px;
+}
+
+.my-honor-alert-banner strong {
+  display: block;
+  color: #92400e;
+  font-size: 15px;
+  margin-bottom: 2px;
+}
+
+.my-honor-alert-banner p {
+  margin: 0;
+  color: #78350f;
+  font-size: 13px;
+}
+
+/* شريط الأدوات والفلترة */
+.honor-table-card {
+  background: #ffffff;
+  border-radius: 16px;
+  padding: 20px;
+  border: 1px solid #e2e8f0;
+}
+
+.honor-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.major-filter-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.major-filter-group label {
+  font-size: 13px;
+  font-weight: 700;
+  color: #07356A;
+}
+
+.major-filter-group select {
+  padding: 7px 14px;
+  border-radius: 8px;
+  border: 1px solid #cbd5e1;
+  font-size: 13px;
+  color: #1e293b;
+  background: #f8fafc;
+  outline: none;
+}
+
+.legend-highlight-hint {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: #64748b;
+}
+
+.highlight-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 4px;
+  background: #fef3c7;
+  border: 2px solid #f59e0b;
+}
+
+/* الجدول الرسمي للوحة الشرف */
+.official-honor-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: center;
+  font-size: 13.5px;
+}
+
+.official-honor-table thead th {
+  background: #07356A;
+  color: #ffffff;
+  padding: 13px 10px;
+  font-weight: 700;
+  border: 1px solid #05264d;
+}
+
+.official-honor-table tbody td {
+  padding: 12px 10px;
+  border: 1px solid #e2e8f0;
+  color: #1e293b;
+}
+
+.official-honor-table tbody tr:nth-child(even) {
+  background: #f8fafc;
+}
+
+.official-honor-table tbody tr:hover {
+  background: #f1f5f9;
+}
+
+/* تمييز صف الطالب المسجل دخوله */
+.official-honor-table tbody tr.highlighted-student-row {
+  background: linear-gradient(90deg, #fef3c7 0%, #fffbeb 50%, #fef3c7 100%) !important;
+  border-top: 2px solid #f59e0b;
+  border-bottom: 2px solid #f59e0b;
+  box-shadow: inset 4px 0 0 #d97706, inset -4px 0 0 #d97706;
+}
+
+.official-honor-table tbody tr.highlighted-student-row td {
+  color: #78350f;
+  font-weight: 700;
+}
+
+.me-badge {
+  display: inline-block;
+  margin-right: 8px;
+  background: #d97706;
+  color: #ffffff;
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: 10px;
+  font-weight: 700;
+}
+
+.rank-cell {
+  font-weight: 800;
+  color: #07356A;
+}
+
+.id-cell {
+  font-family: monospace;
+  font-size: 13.5px;
+  letter-spacing: 0.5px;
+}
+
+.gpa-cell {
+  font-weight: 800;
+  color: #16968B;
+  font-size: 14px;
+}
+
+.grad-note-tag {
+  background: #e0f2fe;
+  color: #0369a1;
+  padding: 3px 10px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 700;
+}
+.col-rank {
+  width: 60px;
+}
+
+.honor-pending-box {
+  text-align: center;
+  padding: 46px 20px;
+  border-top: 4px solid #07356A;
+}
+
+.honor-pending-box .pending-emblem {
+  font-size: 44px;
+  margin-bottom: 10px;
+}
+
+.honor-pending-box h3 {
+  color: #07356A;
+  margin: 0 0 8px 0;
+  font-size: 18px;
+}
+
+.honor-pending-box p {
+  color: #64748b;
+  font-size: 14px;
+  max-width: 480px;
+  margin: 0 auto;
+  line-height: 1.6;
+}

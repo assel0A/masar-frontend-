@@ -1,0 +1,218 @@
+.student-notices-container {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.notices-header-card {
+  background: linear-gradient(135deg, #07356A 0%, #16968B 100%);
+  color: #fff;
+  padding: 22px 28px;
+  border-radius: 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.notices-header-card h2 { margin: 0 0 4px 0; font-size: 20px; }
+.notices-header-card p { margin: 0; font-size: 13px; opacity: 0.9; }
+
+.search-box input {
+  padding: 10px 16px;
+  border-radius: 20px;
+  border: none;
+  width: 260px;
+  font-size: 13px;
+  outline: none;
+}
+
+.category-tabs {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+}
+
+.tab-btn {
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  padding: 8px 16px;
+  border-radius: 20px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #475569;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.2s ease;
+}
+
+.tab-btn.active {
+  background: #07356A;
+  color: #ffffff;
+  border-color: #07356A;
+}
+
+.student-notices-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 18px;
+}
+
+.student-notice-card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  position: relative;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.02);
+  transition: transform 0.2s ease;
+}
+
+.student-notice-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 20px rgba(0,0,0,0.06);
+}
+
+.student-notice-card.is-pinned {
+  border-top: 4px solid #16968B;
+}
+
+.pinned-ribbon {
+  font-size: 11px;
+  font-weight: 800;
+  color: #b45309;
+  background: #fef3c7;
+  padding: 2px 8px;
+  border-radius: 4px;
+  width: fit-content;
+  margin-bottom: 10px;
+}
+
+.card-top-info {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.cat-badge {
+  background: #e6fffa;
+  color: #16968B;
+  padding: 4px 10px;
+  border-radius: 8px;
+  font-size: 11.5px;
+  font-weight: 800;
+}
+
+.date-badge {
+  font-size: 11.5px;
+  color: #64748b;
+}
+
+.student-notice-card h3 {
+  color: #07356A;
+  margin: 0 0 8px 0;
+  font-size: 15px;
+}
+
+.student-notice-card p {
+  font-size: 12.5px;
+  color: #475569;
+  line-height: 1.5;
+  margin: 0 0 14px 0;
+}
+
+.location-info {
+  font-size: 12px;
+  color: #334155;
+  background: #f8fafc;
+  padding: 8px;
+  border-radius: 8px;
+  margin-bottom: 14px;
+}
+
+.register-link-btn {
+  background: #16968B;
+  color: #ffffff;
+  text-decoration: none;
+  text-align: center;
+  padding: 9px;
+  border-radius: 8px;
+  font-size: 12.5px;
+  font-weight: 700;
+  transition: background 0.2s ease;
+}
+
+.register-link-btn:hover {
+  background: #07356A;
+}
+
+.no-data-card {
+  grid-column: 1 / -1;
+  background: #ffffff;
+  padding: 30px;
+  text-align: center;
+  border-radius: 14px;
+  color: #64748b;
+  font-size: 14px;
+}
+.proposed-top-buttons {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.btn-add-course {
+  background: #16968B;
+  color: #ffffff;
+  border: none;
+  padding: 8px 14px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.btn-add-course:hover {
+  background: #0d736a;
+}
+
+.action-buttons-cell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.delete-course-btn {
+  background: #fef2f2;
+  color: #dc2626;
+  border: 1px solid #fecaca;
+  padding: 5px 10px;
+  border-radius: 6px;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.delete-course-btn:hover {
+  background: #fee2e2;
+}
+
+.swap-action-btn.add-btn {
+  background: #16968B;
+}
+
+.empty-table-msg {
+  text-align: center;
+  padding: 24px !important;
+  color: #64748b;
+  font-size: 13px;
+}

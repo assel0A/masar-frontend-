@@ -1,0 +1,347 @@
+/* ==========================================
+   تنسيقات صفحة إنشاء وإدارة لوحة الشرف (Admin)
+   ========================================== */
+
+.hb-admin-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.hb-major-select {
+  padding: 9px 14px;
+  border-radius: 10px;
+  border: 1px solid #cbd5e1;
+  font-weight: 700;
+  font-size: 13px;
+  color: #07356A;
+  background: #ffffff;
+  cursor: pointer;
+}
+
+.hb-major-select:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.hb-btn-print {
+  background: #ffffff;
+  color: #07356A;
+  border: 1.5px solid #07356A;
+  padding: 9px 16px;
+  border-radius: 10px;
+  font-weight: 800;
+  font-size: 13.5px;
+  cursor: pointer;
+  transition: background 0.18s ease, color 0.18s ease;
+}
+
+.hb-btn-print:hover:not(:disabled) {
+  background: #07356A;
+  color: #ffffff;
+}
+
+.hb-btn-print:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.hb-btn-publish {
+  background: linear-gradient(135deg, #16a34a 0%, #15803d 100%);
+  color: #ffffff;
+  border: none;
+  padding: 10px 20px;
+  border-radius: 10px;
+  font-weight: 800;
+  font-size: 13.5px;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(22, 163, 74, 0.25);
+  transition: transform 0.18s ease, opacity 0.18s ease;
+}
+
+.hb-btn-publish:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+
+.hb-btn-publish:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.hb-btn-unpublish {
+  background: #dc2626;
+  color: #ffffff;
+  border: none;
+  padding: 10px 18px;
+  border-radius: 10px;
+  font-weight: 800;
+  font-size: 13.5px;
+  cursor: pointer;
+  transition: background 0.18s ease;
+}
+
+.hb-btn-unpublish:hover {
+  background: #b91c1c;
+}
+
+.hb-status-banner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  font-size: 13.5px;
+  font-weight: 700;
+  margin-bottom: 16px;
+}
+
+.hb-status-banner.published {
+  background: #f0fdf4;
+  border: 1.5px solid #86efac;
+  color: #166534;
+}
+
+.hb-status-banner.draft {
+  background: #fffbeb;
+  border: 1.5px solid #fde68a;
+  color: #92400e;
+}
+
+.hb-feedback-banner {
+  background: #e0f2fe;
+  border: 1px solid #7dd3fc;
+  color: #07356A;
+  padding: 10px 16px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 700;
+  margin-bottom: 16px;
+}
+
+.hb-toolbar-card {
+  margin-bottom: 18px;
+}
+
+.hb-toolbar-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.hb-toolbar-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.hb-btn-auto {
+  background: #07356A;
+  color: #ffffff;
+  border: none;
+  padding: 10px 18px;
+  border-radius: 9px;
+  font-size: 13.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.18s ease;
+}
+
+.hb-btn-auto:hover {
+  background: #0d4a8f;
+}
+
+.hb-table-wrapper {
+  overflow-x: auto;
+}
+
+.hb-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: center;
+  font-size: 13.5px;
+}
+
+.hb-table thead tr {
+  background: #f1f5f9;
+  color: #07356A;
+  border-bottom: 2px solid #cbd5e1;
+}
+
+.hb-table th {
+  padding: 12px;
+  font-weight: 800;
+}
+
+.hb-table tbody tr {
+  border-bottom: 1px solid #e2e8f0;
+  transition: background 0.15s ease;
+}
+
+.hb-table tbody tr:hover {
+  background: #f8fafc;
+}
+
+.hb-table td {
+  padding: 11px;
+}
+
+.hb-rank-cell {
+  font-weight: 800;
+  font-size: 14px;
+}
+
+.hb-id-cell {
+  font-family: monospace;
+  font-weight: 700;
+  color: #334155;
+}
+
+.hb-name-cell {
+  font-weight: 700;
+  color: #07356A;
+}
+
+.hb-gpa-badge {
+  background: #dcfce7;
+  color: #166534;
+  padding: 3px 10px;
+  border-radius: 12px;
+  font-weight: 800;
+}
+
+.hb-note-cell {
+  color: #16968B;
+  font-weight: 700;
+}
+
+.hb-empty-row {
+  padding: 28px !important;
+  color: #64748b;
+  font-weight: 600;
+}
+
+/* ==========================================
+   عناصر الطباعة الرسمية (مخفية على الشاشة)
+   ========================================== */
+.hb-print-official-header,
+.hb-print-signature-footer {
+  display: none;
+}
+
+@media print {
+  /* إخفاء القائمة الجانبية وأزرار التحكم والرسائل */
+  .sidebar,
+  .admin-header-row,
+  .hb-status-banner,
+  .hb-feedback-banner,
+  .hb-toolbar-card,
+  .hb-hide-on-print {
+    display: none !important;
+  }
+
+  .dashboard-layout,
+  .main-content-area {
+    display: block !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    width: 100% !important;
+    background: #ffffff !important;
+  }
+
+  .hb-table-card {
+    box-shadow: none !important;
+    border: none !important;
+    padding: 0 !important;
+  }
+
+  /* إظهار الترويسة الرسمية للجامعة */
+  .hb-print-official-header {
+    display: block;
+    text-align: center;
+    border-bottom: 2px solid #07356A;
+    padding-bottom: 14px;
+    margin-bottom: 20px;
+  }
+
+  .hb-print-uni-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    text-align: right;
+    margin-bottom: 10px;
+  }
+
+  .hb-print-uni-row h2 {
+    margin: 0;
+    font-size: 16px;
+    color: #07356A;
+  }
+
+  .hb-print-uni-row h3 {
+    margin: 4px 0 0 0;
+    font-size: 14px;
+    color: #334155;
+  }
+
+  .hb-print-emblem {
+    font-size: 36px;
+  }
+
+  .hb-print-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 12px;
+    font-weight: 700;
+    color: #334155;
+    text-align: left;
+  }
+
+  .hb-print-doc-title {
+    margin: 8px 0 4px 0;
+    font-size: 18px;
+    color: #07356A;
+  }
+
+  .hb-print-criteria {
+    margin: 0;
+    font-size: 12.5px;
+    color: #475569;
+  }
+
+  /* تنسيق جدول الطباعة */
+  .hb-table {
+    border: 1px solid #94a3b8;
+    font-size: 12.5px;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .hb-table th,
+  .hb-table td {
+    border: 1px solid #cbd5e1;
+    padding: 8px;
+  }
+
+  /* إظهار تذييل التواقيع الرسمية */
+  .hb-print-signature-footer {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 40px;
+    padding: 0 24px;
+  }
+
+  .hb-sign-box {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    font-size: 13.5px;
+    color: #07356A;
+  }
+}
