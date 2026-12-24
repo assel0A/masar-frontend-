@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import Sidebar from '../components/Sidebar';
 import api from '../api/client';
 import './CourseAndNoticeAdmin.css';
@@ -50,7 +50,7 @@ export default function CourseAndNoticeAdmin() {
     setIsLoading(true);
     setErrorMsg('');
     try {
-      const { data } = await api.get('/announcements');
+      const { data } = await api.get('/admin/announcements');
       const list = Array.isArray(data) ? data.map(normalizeNotice) : [];
       setNotices(list);
     } catch (err) {
@@ -112,7 +112,7 @@ export default function CourseAndNoticeAdmin() {
     try {
       if (editingId) {
         // إذا كان الراوتر عندك يستخدم PUT بدلاً من PATCH غيّرها إلى api.put
-        const { data } = await api.patch(`/announcements/${editingId}`, payload);
+        const { data } = await api.patch(`/admin/announcements/${editingId}`, payload);
         const updated = normalizeNotice(data);
         setNotices((prev) =>
           prev.map((n) => (n.id === editingId ? updated : n))
@@ -121,7 +121,7 @@ export default function CourseAndNoticeAdmin() {
         setFormData(EMPTY_FORM);
         setFeedbackMsg('تم تحديث الإعلان بنجاح.');
       } else {
-        const { data } = await api.post('/announcements', payload);
+        const { data } = await api.post('/admin/announcements', payload);
         const created = normalizeNotice(data);
         setNotices((prev) => [created, ...prev]);
         setFormData(EMPTY_FORM);
@@ -169,7 +169,7 @@ export default function CourseAndNoticeAdmin() {
     setErrorMsg('');
 
     try {
-      const { data } = await api.delete(`/announcements/${id}`);
+      const { data } = await api.delete(`/admin/announcements/${id}`);
       setNotices((prev) => prev.filter((n) => n.id !== id));
       if (editingId === id) {
         setEditingId(null);

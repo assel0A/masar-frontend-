@@ -1,4 +1,3 @@
-import React from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 
 import { AuthProvider } from './context/AuthContext';
@@ -13,7 +12,6 @@ import StudentDashboard from './pages/StudentDashboard';
 import StudentSchedule from './pages/StudentSchedule';
 import StudyPlanTree from './pages/StudyPlanTree';
 import StudentExams from './pages/StudentExams';
-import StudentProfile from './pages/StudentProfile';
 import StudentNotifications from './pages/StudentNotifications';
 import HonorBoard from './pages/HonorBoard';
 import StudentCourseCatalog from './pages/StudentCourseCatalog';
@@ -26,7 +24,6 @@ import DoctorSchedule from './pages/DoctorSchedule';
 import CourseCatalog from './pages/CourseCatalog';
 import CourseAndNoticeAdmin from './pages/CourseAndNoticeAdmin';
 import ExamSchedulerAdmin from './pages/ExamSchedulerAdmin';
-import FacultyManagement from './pages/FacultyManagement';
 import HonorBoardAdmin from './pages/HonorBoardAdmin';
 import SemesterManagement from './pages/SemesterManagement';
 
@@ -122,7 +119,7 @@ export default function App() {
             path="/admin"
             element={
               <RequireRole role="ADMIN">
-                <Navigate to="/admin/faculty" replace />
+                <Navigate to="/admin/catalog" replace />
               </RequireRole>
             }
           />
@@ -130,15 +127,7 @@ export default function App() {
             path="/admin/dashboard"
             element={
               <RequireRole role="ADMIN">
-                <Navigate to="/admin/faculty" replace />
-              </RequireRole>
-            }
-          />
-          <Route
-            path="/admin/faculty"
-            element={
-              <RequireRole role="ADMIN">
-                <FacultyManagement />
+                <Navigate to="/admin/catalog" replace />
               </RequireRole>
             }
           />

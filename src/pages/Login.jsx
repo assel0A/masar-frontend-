@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { useNavigate, Link, Navigate } from 'react-router-dom';
-import { useAuth, getHomePathByRole } from '../context/AuthContext';
+import { useAuth, getHomePathByRole } from '../context/auth';
 import './Login.css';
 
 export default function Login() {

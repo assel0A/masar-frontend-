@@ -17,5 +17,9 @@ export default defineConfig([
       globals: globals.browser,
       parserOptions: { ecmaFeatures: { jsx: true } },
     },
+    rules: {
+      // جلب البيانات عند فتح الصفحة نمط صحيح، والقاعدة الجديدة (React Compiler) بتعتبره خطأ
+      'react-hooks/set-state-in-effect': 'warn',
+    },
   },
 ])

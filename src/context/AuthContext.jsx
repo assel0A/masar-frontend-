@@ -1,15 +1,9 @@
-import { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import api from '../api/client';
+import { AuthContext } from './auth';
 
-const AuthContext = createContext(null);
 
-// مسار الصفحة الرئيسية لكل دور حسب المسارات الفعلية في App.jsx
-export function getHomePathByRole(role) {
-  if (role === 'STUDENT') return '/student/dashboard';
-  if (role === 'INSTRUCTOR') return '/doctor/schedule';
-  if (role === 'ADMIN') return '/admin/catalog';
-  return '/';
-}
+
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
@@ -74,4 +68,3 @@ export function AuthProvider({ children }) {
   );
 }
 
-export const useAuth = () => useContext(AuthContext);

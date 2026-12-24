@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import Sidebar from '../components/Sidebar';
 import { useApi } from '../hooks/useApi';
 import './StudentCourseCatalog.css';

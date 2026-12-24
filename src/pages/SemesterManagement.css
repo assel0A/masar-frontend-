@@ -617,6 +617,10 @@
   background: #f1f5f9;
   color: #64748b;
 }
+.cc-badge.is-unavailable {
+  background: #fef3c7;
+  color: #b45309;
+}
 
 /* كبسة التفعيل والتعطيل المباشرة */
 .cc-btn-status-toggle {

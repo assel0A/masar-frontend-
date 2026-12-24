@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import api from '../api/client';
 import Sidebar from '../components/Sidebar';
 import './ExamSchedulerAdmin.css';

@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import Sidebar from '../components/Sidebar';
 import api from '../api/client';
 import './SemesterManagement.css';
@@ -81,8 +81,8 @@ function normalizeControlCenterPayload(data) {
         rank: inst.rank || '—',
         active: Boolean(inst.isActive),
         wantsOvertime: Boolean(inst.nextSemester?.acceptsExtraLoad),
-        overtimeHours: Number(inst.nextSemester?.preferredCourses) || 0,
-        coursesCount: Number(inst.nextSemester?.preferredCourses) || 0,
+        availableNext: inst.nextSemester?.isAvailable !== false, 
+       coursesCount: Number(inst.nextSemester?.preferredCourses) || 0,
         currentSections: Number(inst.sections?.current) || 0,
         nextSections: Number(inst.sections?.next) || 0,
       }))
@@ -286,6 +286,8 @@ export default function SemesterManagement() {
         data?.message ||
           `تم ${confirmedActive ? 'تفعيل' : 'تعطيل'} حساب ${doc.name} بنجاح.`
       );
+      // نعيد جلب الصفحة عشان تتحدث التنبيهات والجاهزية (مثل: دكتور معطّل إله شعب بالجريدة الجاية)
+      await loadControlCenter({ showFeedback: false });
     } catch (err) {
       setErrorBanner(
         getApiErrorMessage(err, 'تعذر تحديث حالة حساب الدكتور.')
@@ -342,6 +344,8 @@ export default function SemesterManagement() {
         `تم إنهاء وأرشفة الفصل ${data?.closedSemester || semester.name} وترحيل البيانات بنجاح.`
       );
       await loadControlCenter({ showFeedback: false });
+      // الصفحة هسا بتعرض الفصل الجديد، فبنرجّع الحالة لطبيعتها
+      setIsSemesterClosed(false);
     } catch (err) {
       const report = err?.data;
       if (report && Array.isArray(report.checks) && semester) {
@@ -650,10 +654,10 @@ export default function SemesterManagement() {
                                 </span>
                               </td>
                               <td>
-                                {doc.wantsOvertime ? (
-                                  <span className="cc-badge is-overtime">
-                                    يقبل عبء إضافي
-                                  </span>
+                                {!doc.availableNext ? (
+                                  <span className="cc-badge is-unavailable">غير متاح للفصل القادم</span>
+                                ) : doc.wantsOvertime ? (
+                                  <span className="cc-badge is-overtime">يقبل عبء إضافي</span>
                                 ) : (
                                   <span className="cc-badge is-neutral">لا يقبل إضافي</span>
                                 )}

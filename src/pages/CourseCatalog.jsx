@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Sidebar from '../components/Sidebar';
 import api from '../api/client';
 import { useApi } from '../hooks/useApi';
@@ -323,6 +323,10 @@ export default function CourseCatalogAdmin() {
     availableCount: 0,
   });
   const [timesReloadKey, setTimesReloadKey] = useState(0);
+  // نافذة تأكيد حذف الشعبة
+  const [deleteTarget, setDeleteTarget] = useState(null); // { id, code, name, section, inDrafts }
+  const [deleteLoading, setDeleteLoading] = useState(false);
+  const [deleteError, setDeleteError] = useState('');
 
   const modalSessionRef = useRef(0);
 
@@ -696,7 +700,62 @@ export default function CourseCatalogAdmin() {
       setPublishLoading(false);
     }
   };
+// فتح نافذة تأكيد الحذف، ومعها عدد الطلاب اللي الشعبة بمسوداتهم
+  const handleOpenDeleteModal = async (row) => {
+    setFeedbackMsg('');
+    setActionError('');
+    setDeleteError('');
+    setDeleteTarget({ id: row.id, code: row.code, name: row.name, section: row.section, inDrafts: null });
+    try {
+      const res = await api.get(`/admin/gazette/sections/${row.id}`);
+      const inDrafts = Number(res.data?.section?.inDrafts ?? 0);
+      setDeleteTarget((prev) => (prev && prev.id === row.id ? { ...prev, inDrafts } : prev));
+    } catch (err) {
+      if (err.status === 404) {
+        // الشعبة انحذفت من أدمن ثاني: نسكّر النافذة ونحدّث الجدول
+        setDeleteTarget(null);
+        setActionError(err.message);
+        await reload();
+        return;
+      }
+      setDeleteError(err.message || 'تعذّر فحص مسودات الطلاب.');
+      setDeleteTarget((prev) => (prev && prev.id === row.id ? { ...prev, inDrafts: -1 } : prev));
+    }
+  };
 
+  const closeDeleteModal = () => {
+    if (deleteLoading) return;
+    setDeleteTarget(null);
+    setDeleteError('');
+  };
+
+  // تنفيذ الحذف: DELETE /admin/gazette/sections/:sectionId
+  const handleConfirmDelete = async () => {
+    if (!deleteTarget || deleteLoading) return;
+    setDeleteLoading(true);
+    setDeleteError('');
+    try {
+      const res = await api.delete(`/admin/gazette/sections/${deleteTarget.id}`);
+      const removed = Number(res.data?.removedFromDrafts ?? 0);
+      setFeedbackMsg(
+        `🗑️ ${res.data?.message || 'تم حذف الشعبة.'}${
+          removed > 0 ? ` وانشالت من مسودات ${removed} طالب.` : ''
+        }`
+      );
+      setDeleteTarget(null);
+      await Promise.all([reload(), loadFormData()]);
+    } catch (err) {
+      if (err.status === 404) {
+        setDeleteTarget(null);
+        setActionError(err.message);
+        await reload();
+      } else {
+        setDeleteError(err.message || 'تعذّر حذف الشعبة.');
+      }
+    } finally {
+      setDeleteLoading(false);
+    }
+  };
   // إغلاق نافذة الإضافة / التعديل
   const closeFormModal = () => {
     if (saving) return;
@@ -848,7 +907,7 @@ export default function CourseCatalogAdmin() {
     } catch (err) {
       setFormError(err.message || 'تعذّر حفظ الشعبة على الخادم.');
       // في حال صار تعارض لحظي (409)، نعيد جلب الأوقات ليظهر السبب فوراً
-      if (err.response?.status === 409) {
+      if (err.status === 409) {
         setTimesReloadKey((k) => k + 1);
       }
     } finally {
@@ -1149,12 +1208,8 @@ export default function CourseCatalogAdmin() {
                                   <button
                                     type="button"
                                     className="btn-cat-delete"
-                                    disabled
-                                    title="مسار حذف الشعبة غير مضاف في الباك إند بعد"
-                                    style={{
-                                      opacity: 0.55,
-                                      cursor: 'not-allowed',
-                                    }}
+                                    onClick={() => handleOpenDeleteModal(c)}
+                                    title="حذف الشعبة"
                                   >
                                     🗑️ حذف
                                   </button>
@@ -1654,7 +1709,70 @@ export default function CourseCatalogAdmin() {
               </div>
             </div>
           )}
+{deleteTarget && (
+            <div className="cat-modal-overlay" onClick={closeDeleteModal}>
+              <div
+                className="cat-modal-box"
+                style={{ maxWidth: 480 }}
+                onClick={(e) => e.stopPropagation()}
+              >
+                <div className="cat-modal-header">
+                  <div>
+                    <h3>🗑️ حذف الشعبة</h3>
+                    <p>
+                      {deleteTarget.code} {deleteTarget.name} — {deleteTarget.section}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    className="cat-modal-close"
+                    onClick={closeDeleteModal}
+                    disabled={deleteLoading}
+                  >
+                    ✕
+                  </button>
+                </div>
 
+                {deleteError && <div className="cat-modal-error">{deleteError}</div>}
+
+                <div style={{ padding: '16px 24px', lineHeight: 1.9 }}>
+                  {deleteTarget.inDrafts === null ? (
+                    'جاري فحص مسودات الطلاب...'
+                  ) : deleteTarget.inDrafts > 0 ? (
+                    <>
+                      ⚠️ هاي الشعبة موجودة بمسودات <strong>{deleteTarget.inDrafts}</strong> طالب،
+                      وبتنشال من جداولهم مع الحذف.
+                    </>
+                  ) : deleteTarget.inDrafts === 0 ? (
+                    'ما في طلاب مضيفين هاي الشعبة لمسوداتهم.'
+                  ) : (
+                    'ما قدرنا نفحص مسودات الطلاب، بس بتقدر تكمل الحذف.'
+                  )}
+                  <br />
+                  <strong>الحذف ما بيرجع.</strong>
+                </div>
+
+                <div className="cat-modal-footer">
+                  <button
+                    type="button"
+                    className="btn-cat-confirm-delete"
+                    onClick={handleConfirmDelete}
+                    disabled={deleteLoading || deleteTarget.inDrafts === null}
+                  >
+                    {deleteLoading ? 'جاري الحذف... ⏳' : 'تأكيد الحذف'}
+                  </button>
+                  <button
+                    type="button"
+                    className="btn-cat-cancel"
+                    onClick={closeDeleteModal}
+                    disabled={deleteLoading}
+                  >
+                    إلغاء
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
         </div>
       </main>
     </div>

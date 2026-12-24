@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Sidebar from '../components/Sidebar';
 import api from '../api/client';
@@ -504,6 +504,11 @@ export default function StudentSchedule() {
                               </td>
                               <td>
                                 <strong>{course.name}</strong>
+                                {course.conflictWith && (
+                                  <span className="draft-conflict-tag">
+                                    ⚠️ تتعارض مع {course.conflictWith}
+                                  </span>
+                                )}
                               </td>
                               <td>
                                 <span className="proposed-doctor-plain">
