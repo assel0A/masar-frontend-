@@ -2,6 +2,9 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Sidebar from '../components/Sidebar';
 import api from '../api/client';
 import { useApi } from '../hooks/useApi';
+import { useAiGeneration } from '../hooks/useAiGeneration';
+import AiGenerationCard from '../components/AiGenerationCard';
+import GenerateWizard from '../components/GenerateWizard';
 import './CourseCatalogAdmin.css';
 
 const DAY_FULL_NAMES = [
@@ -358,6 +361,31 @@ export default function CourseCatalogAdmin() {
     loadFormData();
   }, [loadFormData]);
 
+  // ---------- توليد الجريدة بالـ AI ----------
+  // حالة التشغيل من GET /admin/gazette/generate/latest، ولما يخلص بنحدّث الجريدة
+  const [wizard, setWizard] = useState({ open: false, step: 1 });
+  const ai = useAiGeneration({
+    onFinished: (run) => {
+      if (run.status === 'SUCCEEDED') {
+        setFeedbackMsg(
+          `🤖 تم إنشاء الجريدة بالـ AI (${run.summary?.sections ?? 0} شعبة). راجعها وعدّل عليها، وبعدين انشرها.`
+        );
+        reload();
+        loadFormData();
+      } else {
+        setActionError(run.error || 'فشل إنشاء الجريدة بالـ AI.');
+      }
+    },
+  });
+  // وهو شغّال: الإضافة والتعديل والحذف والنشر مقفولين
+  const isGenerating = ai.isRunning;
+
+  const openWizard = (step = 1) => {
+    setFeedbackMsg('');
+    setActionError('');
+    setWizard({ open: true, step });
+  };
+
   const semesterLabel = data?.semester?.label || '';
   const status = data?.status ?? null; // 'PUBLISHED' | 'DRAFT' | null
   const isPublished = status === 'PUBLISHED';
@@ -676,6 +704,7 @@ export default function CourseCatalogAdmin() {
         `📢 ${res.data?.message || 'تم نشر الجريدة الدراسية رسمياً للطلاب!'}`
       );
       await reload();
+      ai.refresh();
     } catch (err) {
       setActionError(err.message || 'تعذّر نشر الجريدة الدراسية.');
     } finally {
@@ -694,6 +723,7 @@ export default function CourseCatalogAdmin() {
         `🔒 ${res.data?.message || 'تم إلغاء نشر الجريدة وإخفاؤها عن الطلبة.'}`
       );
       await reload();
+      ai.refresh();
     } catch (err) {
       setActionError(err.message || 'تعذّر إلغاء نشر الجريدة الدراسية.');
     } finally {
@@ -702,6 +732,7 @@ export default function CourseCatalogAdmin() {
   };
 // فتح نافذة تأكيد الحذف، ومعها عدد الطلاب اللي الشعبة بمسوداتهم
   const handleOpenDeleteModal = async (row) => {
+    if (isGenerating) return;
     setFeedbackMsg('');
     setActionError('');
     setDeleteError('');
@@ -769,6 +800,7 @@ export default function CourseCatalogAdmin() {
 
   // فتح نافذة إضافة شعبة جديدة
   const handleOpenAddModal = () => {
+    if (isGenerating) return;
     modalSessionRef.current += 1;
     setEditingSectionId(null);
     setEditingSectionDetail(null);
@@ -782,6 +814,7 @@ export default function CourseCatalogAdmin() {
 
   // فتح نافذة تعديل شعبة موجودة: GET /admin/gazette/sections/:sectionId
   const handleOpenEditModal = async (row) => {
+    if (isGenerating) return;
     const sessionId = ++modalSessionRef.current;
     setEditingSectionId(row.id);
     setEditingSectionDetail(null);
@@ -943,13 +976,28 @@ export default function CourseCatalogAdmin() {
             <button
               type="button"
               className="btn-run-ai"
-              disabled
-              title="مسار توليد الجريدة بالذكاء الاصطناعي غير مضاف في الباك إند بعد"
-              style={{ opacity: 0.65, cursor: 'not-allowed' }}
+              onClick={() => openWizard(1)}
+              disabled={isGenerating || isPublished || ai.loading}
+              title={
+                isGenerating
+                  ? 'في إنشاء شغّال، استنى يخلص'
+                  : isPublished
+                  ? 'ألغِ نشر الجريدة أول إذا بدك تعيد الإنشاء'
+                  : undefined
+              }
             >
-              🤖 توليد الجريدة بالـ AI
+              {isGenerating ? '⏳ جاري الإنشاء...' : '🤖 توليد الجريدة بالـ AI'}
             </button>
           </div>
+
+          {/* بطاقة حالة إنشاء الجريدة بالـ AI */}
+          <AiGenerationCard
+            ai={ai}
+            semesterLabel={semesterLabel}
+            publishLoading={publishLoading}
+            onOpenWizard={openWizard}
+            onUnpublish={handleUnpublishCatalog}
+          />
 
           {loading && !data ? (
             <div
@@ -1041,7 +1089,7 @@ export default function CourseCatalogAdmin() {
                       type="button"
                       className="btn-add-catalog-course"
                       onClick={handleOpenAddModal}
-                      disabled={publishLoading}
+                      disabled={publishLoading || isGenerating}
                     >
                       ➕ إضافة مادة
                     </button>
@@ -1050,7 +1098,7 @@ export default function CourseCatalogAdmin() {
                       <button
                         type="button"
                         className="btn-publish-catalog"
-                        disabled={publishLoading || sections.length === 0}
+                        disabled={publishLoading || isGenerating || sections.length === 0}
                         title={
                           sections.length === 0
                             ? 'أضف شعبة واحدة على الأقل قبل النشر'
@@ -1066,7 +1114,7 @@ export default function CourseCatalogAdmin() {
                       <button
                         type="button"
                         className="btn-unpublish-catalog"
-                        disabled={publishLoading}
+                        disabled={publishLoading || isGenerating}
                         onClick={handleUnpublishCatalog}
                       >
                         {publishLoading
@@ -1111,7 +1159,7 @@ export default function CourseCatalogAdmin() {
                   )}
                 </div>
 
-                <div className="table-responsive">
+                <div className="table-responsive cat-courses-scroll">
                   <table className="admin-table">
                     <thead>
                       <tr>
@@ -1201,6 +1249,7 @@ export default function CourseCatalogAdmin() {
                                     type="button"
                                     className="btn-cat-edit"
                                     onClick={() => handleOpenEditModal(c)}
+                                    disabled={isGenerating}
                                     title="تعديل الشعبة"
                                   >
                                     ✏️ تعديل
@@ -1209,6 +1258,7 @@ export default function CourseCatalogAdmin() {
                                     type="button"
                                     className="btn-cat-delete"
                                     onClick={() => handleOpenDeleteModal(c)}
+                                    disabled={isGenerating}
                                     title="حذف الشعبة"
                                   >
                                     🗑️ حذف
@@ -1773,6 +1823,18 @@ export default function CourseCatalogAdmin() {
               </div>
             </div>
           )}
+
+          {/* نافذة تجهيز إنشاء الجريدة بالـ AI (3 خطوات) */}
+          <GenerateWizard
+            open={wizard.open}
+            initialStep={wizard.step}
+            semesterLabel={semesterLabel}
+            onClose={() => setWizard((w) => ({ ...w, open: false }))}
+            onStarted={(res) => {
+              setFeedbackMsg(`🤖 ${res?.message || 'بلّش إنشاء الجريدة'}، وبتقدر تسكّر الصفحة.`);
+              ai.refresh();
+            }}
+          />
         </div>
       </main>
     </div>
