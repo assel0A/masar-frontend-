@@ -1,0 +1,1229 @@
+{
+ "courseOfferings": [
+  {
+   "courseId": 48,
+   "code": "0613101",
+   "name": "أساسيات في تكنولوجيا المعلومات",
+   "hours": 3,
+   "kind": "LECTURE",
+   "roomType": "CLASSROOM",
+   "offered": true,
+   "qualifiedInstructors": 1
+  },
+  {
+   "courseId": 49,
+   "code": "0612102",
+   "name": "الرياضيات المتقطعة",
+   "hours": 3,
+   "kind": "LECTURE",
+   "roomType": "CLASSROOM",
+   "offered": true,
+   "qualifiedInstructors": 1
+  },
+  {
+   "courseId": 52,
+   "code": "0612112",
+   "name": "لغة برمجة (1)",
+   "hours": 3,
+   "kind": "LECTURE",
+   "roomType": "LAB",
+   "offered": true,
+   "qualifiedInstructors": 4
+  },
+  {
+   "courseId": 56,
+   "code": "0612117",
+   "name": "لغة برمجة (2)",
+   "hours": 2,
+   "kind": "LECTURE",
+   "roomType": "LAB",
+   "offered": true,
+   "qualifiedInstructors": 2
+  },
+  {
+   "courseId": 57,
+   "code": "0612118",
+   "name": "مختبر لغة برمجة (2)",
+   "hours": 1,
+   "kind": "LAB",
+   "roomType": "LAB",
+   "offered": true,
+   "qualifiedInstructors": 2
+  },
+  {
+   "courseId": 144,
+   "code": "0615201",
+   "name": "برمجة علوم البيانات والذكاء الاصطناعي",
+   "hours": 2,
+   "kind": "LECTURE",
+   "roomType": "LAB",
+   "offered": true,
+   "qualifiedInstructors": 2
+  },
+  {
+   "courseId": 145,
+   "code": "0615204",
+   "name": "مختبر برمجة علوم البيانات والذكاء الاصطناعي",
+   "hours": 1,
+   "kind": "LAB",
+   "roomType": "LAB",
+   "offered": true,
+   "qualifiedInstructors": 2
+  },
+  {
+   "courseId": 146,
+   "code": "0615205",
+   "name": "اساسيات علم البيانات",
+   "hours": 2,
+   "kind": "LECTURE",
+   "roomType": "CLASSROOM",
+   "offered": true,
+   "qualifiedInstructors": 1
+  },
+  {
+   "courseId": 147,
+   "code": "0615206",
+   "name": "مختبر اساسيات علم البيانات",
+   "hours": 1,
+   "kind": "LAB",
+   "roomType": "LAB",
+   "offered": true,
+   "qualifiedInstructors": 1
+  },
+  {
+   "courseId": 148,
+   "code": "0615207",
+   "name": "هندسة البيانات",
+   "hours": 2,
+   "kind": "LECTURE",
+   "roomType": "LAB",
+   "offered": true,
+   "qualifiedInstructors": 1
+  },
+  {
+   "courseId": 149,
+   "code": "0615208",
+   "name": "مختبر هندسة البيانات",
+   "hours": 1,
+   "kind": "LAB",
+   "roomType": "LAB",
+   "offered": true,
+   "qualifiedInstructors": 2
+  },
+  {
+   "courseId": 62,
+   "code": "0612214",
+   "name": "البرمجة الشيئية (1)",
+   "hours": 2,
+   "kind": "LECTURE",
+   "roomType": "LAB",
+   "offered": true,
+   "qualifiedInstructors": 2
+  },
+  {
+   "courseId": 63,
+   "code": "0612215",
+   "name": "مختبر البرمجة الشيئية (1)",
+   "hours": 1,
+   "kind": "LAB",
+   "roomType": "LAB",
+   "offered": true,
+   "qualifiedInstructors": 2
+  },
+  {
+   "courseId": 64,
+   "code": "0612222",
+   "name": "تراكيب البيانات",
+   "hours": 3,
+   "kind": "LECTURE",
+   "roomType": "LAB",
+   "offered": true,
+   "qualifiedInstructors": 2
+  },
+  {
+   "courseId": 65,
+   "code": "0612223",
+   "name": "مختبر تراكيب البيانات",
+   "hours": 1,
+   "kind": "LAB",
+   "roomType": "LAB",
+   "offered": true,
+   "qualifiedInstructors": 3
+  },
+  {
+   "courseId": 91,
+   "code": "0613313",
+   "name": "نظم قواعد البيانات",
+   "hours": 3,
+   "kind": "LECTURE",
+   "roomType": "CLASSROOM",
+   "offered": true,
+   "qualifiedInstructors": 2
+  },
+  {
+   "courseId": 68,
+   "code": "0612321",
+   "name": "خوارزميات الحاسوب",
+   "hours": 3,
+   "kind": "LECTURE",
+   "roomType": "CLASSROOM",
+   "offered": true,
+   "qualifiedInstructors": 3
+  },
+  {
+   "courseId": 93,
+   "code": "0612331",
+   "name": "نظم تشغيل الحاسوب",
+   "hours": 3,
+   "kind": "LECTURE",
+   "roomType": "CLASSROOM",
+   "offered": true,
+   "qualifiedInstructors": 2
+  },
+  {
+   "courseId": 70,
+   "code": "0612332",
+   "name": "مقدمة في شبكات الحاسوب",
+   "hours": 3,
+   "kind": "LECTURE",
+   "roomType": "CLASSROOM",
+   "offered": true,
+   "qualifiedInstructors": 2
+  },
+  {
+   "courseId": 71,
+   "code": "0612333",
+   "name": "مختبر خوارزميات الحاسوب",
+   "hours": 1,
+   "kind": "LAB",
+   "roomType": "LAB",
+   "offered": true,
+   "qualifiedInstructors": 3
+  },
+  {
+   "courseId": 94,
+   "code": "0612342",
+   "name": "الذكاء الاصطناعي",
+   "hours": 3,
+   "kind": "LECTURE",
+   "roomType": "CLASSROOM",
+   "offered": true,
+   "qualifiedInstructors": 1
+  },
+  {
+   "courseId": 117,
+   "code": "0615343",
+   "name": "التعلم الآلي",
+   "hours": 3,
+   "kind": "LECTURE",
+   "roomType": "LAB",
+   "offered": true,
+   "qualifiedInstructors": 1
+  },
+  {
+   "courseId": 118,
+   "code": "0615344",
+   "name": "معالجة اللغات الطبيعية",
+   "hours": 3,
+   "kind": "LECTURE",
+   "roomType": "LAB",
+   "offered": true,
+   "qualifiedInstructors": 1
+  },
+  {
+   "courseId": 119,
+   "code": "0615345",
+   "name": "الشبكات العصبية والتعلم العميق",
+   "hours": 3,
+   "kind": "LECTURE",
+   "roomType": "LAB",
+   "offered": true,
+   "qualifiedInstructors": 1
+  },
+  {
+   "courseId": 150,
+   "code": "0615390",
+   "name": "التدريب الميداني",
+   "hours": 3,
+   "kind": "FIELD_TRAINING",
+   "roomType": "NO_ROOM",
+   "offered": true,
+   "qualifiedInstructors": 1
+  },
+  {
+   "courseId": 77,
+   "code": "0615431",
+   "name": "الحوسبة السحابية",
+   "hours": 3,
+   "kind": "LECTURE",
+   "roomType": "LAB",
+   "offered": true,
+   "qualifiedInstructors": 1
+  },
+  {
+   "courseId": 98,
+   "code": "0615432",
+   "name": "تنقيب البيانات",
+   "hours": 3,
+   "kind": "LECTURE",
+   "roomType": "LAB",
+   "offered": true,
+   "qualifiedInstructors": 1
+  },
+  {
+   "courseId": 99,
+   "code": "0615433",
+   "name": "انترنت الأشياء",
+   "hours": 3,
+   "kind": "LECTURE",
+   "roomType": "CLASSROOM",
+   "offered": false,
+   "qualifiedInstructors": 1
+  },
+  {
+   "courseId": 151,
+   "code": "0615434",
+   "name": "الحوسبة عالية الأداء والبيانات الضخمة",
+   "hours": 3,
+   "kind": "LECTURE",
+   "roomType": "LAB",
+   "offered": true,
+   "qualifiedInstructors": 1
+  },
+  {
+   "courseId": 152,
+   "code": "0615435",
+   "name": "مختبر انترنت الأشياء",
+   "hours": 1,
+   "kind": "LAB",
+   "roomType": "LAB",
+   "offered": true,
+   "qualifiedInstructors": 2
+  },
+  {
+   "courseId": 111,
+   "code": "0613453",
+   "name": "استرجاع المعلومات",
+   "hours": 3,
+   "kind": "LECTURE",
+   "roomType": "LAB",
+   "offered": true,
+   "qualifiedInstructors": 1
+  },
+  {
+   "courseId": 153,
+   "code": "0615454",
+   "name": "الإبصار الحاسوبي",
+   "hours": 3,
+   "kind": "LECTURE",
+   "roomType": "LAB",
+   "offered": true,
+   "qualifiedInstructors": 2
+  },
+  {
+   "courseId": 154,
+   "code": "0615490",
+   "name": "مشروع تخرج - علم البيانات والذكاء الاصطناعي",
+   "hours": 3,
+   "kind": "GRADUATION_PROJECT",
+   "roomType": "NO_ROOM",
+   "offered": true,
+   "qualifiedInstructors": 11
+  },
+  {
+   "courseId": 86,
+   "code": "0614101",
+   "name": "التسويق الالكتروني",
+   "hours": 3,
+   "kind": "LECTURE",
+   "roomType": "CLASSROOM",
+   "offered": false,
+   "qualifiedInstructors": 1
+  },
+  {
+   "courseId": 87,
+   "code": "0614204",
+   "name": "مقدمة في هندسة البرمجيات",
+   "hours": 3,
+   "kind": "LECTURE",
+   "roomType": "CLASSROOM",
+   "offered": true,
+   "qualifiedInstructors": 1
+  },
+  {
+   "courseId": 92,
+   "code": "0613324",
+   "name": "نمذجة ومحاكاة النظم",
+   "hours": 3,
+   "kind": "LECTURE",
+   "roomType": "CLASSROOM",
+   "offered": false,
+   "qualifiedInstructors": 1
+  },
+  {
+   "courseId": 155,
+   "code": "0615354",
+   "name": "الروبوتات المتنقلة الذكية",
+   "hours": 3,
+   "kind": "LECTURE",
+   "roomType": "CLASSROOM",
+   "offered": false,
+   "qualifiedInstructors": 1
+  },
+  {
+   "courseId": 121,
+   "code": "0614422",
+   "name": "تفاعل الانسان مع الحاسوب",
+   "hours": 3,
+   "kind": "LECTURE",
+   "roomType": "CLASSROOM",
+   "offered": true,
+   "qualifiedInstructors": 2
+  },
+  {
+   "courseId": 122,
+   "code": "0613434",
+   "name": "نظم الوسائط المتعددة",
+   "hours": 3,
+   "kind": "LECTURE",
+   "roomType": "ONLINE",
+   "offered": true,
+   "qualifiedInstructors": 1
+  },
+  {
+   "courseId": 100,
+   "code": "0613435",
+   "name": "أمن نظم المعلومات",
+   "hours": 3,
+   "kind": "LECTURE",
+   "roomType": "CLASSROOM",
+   "offered": true,
+   "qualifiedInstructors": 1
+  },
+  {
+   "courseId": 78,
+   "code": "0612435",
+   "name": "أمن الحاسوب والشبكات",
+   "hours": 3,
+   "kind": "LECTURE",
+   "roomType": "CLASSROOM",
+   "offered": false,
+   "qualifiedInstructors": 1
+  },
+  {
+   "courseId": 156,
+   "code": "0615441",
+   "name": "ذكاء الأعمال",
+   "hours": 3,
+   "kind": "LECTURE",
+   "roomType": "CLASSROOM",
+   "offered": false,
+   "qualifiedInstructors": 1
+  },
+  {
+   "courseId": 157,
+   "code": "0615442",
+   "name": "نمذجة البيانات ومحاكاتها",
+   "hours": 3,
+   "kind": "LECTURE",
+   "roomType": "CLASSROOM",
+   "offered": false,
+   "qualifiedInstructors": 1
+  },
+  {
+   "courseId": 123,
+   "code": "0613443",
+   "name": "تطوير تطبيقات الهواتف الذكية",
+   "hours": 3,
+   "kind": "LECTURE",
+   "roomType": "CLASSROOM",
+   "offered": false,
+   "qualifiedInstructors": 1
+  },
+  {
+   "courseId": 158,
+   "code": "0615491",
+   "name": "موضوعات خاصة في علم البيانات والذكاء الاصطناعي",
+   "hours": 3,
+   "kind": "LECTURE",
+   "roomType": "ONLINE",
+   "offered": true,
+   "qualifiedInstructors": 1
+  },
+  {
+   "courseId": 128,
+   "code": "0612201",
+   "name": "النظرية الاحتسابية",
+   "hours": 3,
+   "kind": "LECTURE",
+   "roomType": "LAB",
+   "offered": true,
+   "qualifiedInstructors": 3
+  },
+  {
+   "courseId": 59,
+   "code": "0614211",
+   "name": "قضايا مهنية وأخلاقية في الحوسبة",
+   "hours": 3,
+   "kind": "LECTURE",
+   "roomType": "CLASSROOM",
+   "offered": true,
+   "qualifiedInstructors": 2
+  },
+  {
+   "courseId": 107,
+   "code": "0612316",
+   "name": "البرمجة بلغة مرئية (1)",
+   "hours": 2,
+   "kind": "LECTURE",
+   "roomType": "CLASSROOM",
+   "offered": true,
+   "qualifiedInstructors": 1
+  },
+  {
+   "courseId": 106,
+   "code": "0613316",
+   "name": "مقدمة في برمجة الذكاء الاصطناعي",
+   "hours": 3,
+   "kind": "LECTURE",
+   "roomType": "LAB",
+   "offered": true,
+   "qualifiedInstructors": 1
+  },
+  {
+   "courseId": 108,
+   "code": "0612317",
+   "name": "مختبر البرمجة بلغة مرئية (1)",
+   "hours": 1,
+   "kind": "LAB",
+   "roomType": "LAB",
+   "offered": true,
+   "qualifiedInstructors": 1
+  },
+  {
+   "courseId": 129,
+   "code": "0612318",
+   "name": "البرمجة الشيئية (2)",
+   "hours": 2,
+   "kind": "LECTURE",
+   "roomType": "LAB",
+   "offered": true,
+   "qualifiedInstructors": 1
+  },
+  {
+   "courseId": 131,
+   "code": "0612390",
+   "name": "التدريب الميداني",
+   "hours": 3,
+   "kind": "FIELD_TRAINING",
+   "roomType": "NO_ROOM",
+   "offered": true,
+   "qualifiedInstructors": 1
+  },
+  {
+   "courseId": 132,
+   "code": "0612412",
+   "name": "تصميم المترجمات",
+   "hours": 3,
+   "kind": "LECTURE",
+   "roomType": "LAB",
+   "offered": true,
+   "qualifiedInstructors": 1
+  },
+  {
+   "courseId": 133,
+   "code": "0612413",
+   "name": "البرمجة بلغة مرئية (2)",
+   "hours": 2,
+   "kind": "LECTURE",
+   "roomType": "LAB",
+   "offered": true,
+   "qualifiedInstructors": 1
+  },
+  {
+   "courseId": 134,
+   "code": "0612414",
+   "name": "مختبر البرمجة بلغة مرئية (2)",
+   "hours": 1,
+   "kind": "LAB",
+   "roomType": "LAB",
+   "offered": true,
+   "qualifiedInstructors": 1
+  },
+  {
+   "courseId": 126,
+   "code": "0613458",
+   "name": "نظم دعم القرار وذكاء الأعمال",
+   "hours": 3,
+   "kind": "LECTURE",
+   "roomType": "LAB",
+   "offered": true,
+   "qualifiedInstructors": 1
+  },
+  {
+   "courseId": 135,
+   "code": "0612490",
+   "name": "مشروع تخرج - علم الحاسوب",
+   "hours": 3,
+   "kind": "GRADUATION_PROJECT",
+   "roomType": "NO_ROOM",
+   "offered": true,
+   "qualifiedInstructors": 11
+  },
+  {
+   "courseId": 116,
+   "code": "0615334",
+   "name": "الحوسبة عالية الأداء والبيانات الضخمة",
+   "hours": 3,
+   "kind": "LECTURE",
+   "roomType": "CLASSROOM",
+   "offered": false,
+   "qualifiedInstructors": 1
+  },
+  {
+   "courseId": 95,
+   "code": "0614351",
+   "name": "إدارة المشاريع البرمجية وجودتها",
+   "hours": 3,
+   "kind": "LECTURE",
+   "roomType": "CLASSROOM",
+   "offered": true,
+   "qualifiedInstructors": 1
+  },
+  {
+   "courseId": 110,
+   "code": "0613445",
+   "name": "تطبيقات الذكاء الاصطناعي في التجارة",
+   "hours": 3,
+   "kind": "LECTURE",
+   "roomType": "CLASSROOM",
+   "offered": false,
+   "qualifiedInstructors": 1
+  },
+  {
+   "courseId": 112,
+   "code": "0613456",
+   "name": "إدارة نظم قواعد البيانات",
+   "hours": 2,
+   "kind": "LECTURE",
+   "roomType": "CLASSROOM",
+   "offered": false,
+   "qualifiedInstructors": 1
+  },
+  {
+   "courseId": 113,
+   "code": "0613457",
+   "name": "مختبر إدارة نظم قواعد البيانات",
+   "hours": 1,
+   "kind": "LAB",
+   "roomType": "LAB",
+   "offered": false,
+   "qualifiedInstructors": 1
+  },
+  {
+   "courseId": 137,
+   "code": "0612491",
+   "name": "موضوعات خاصة في علم الحاسوب",
+   "hours": 3,
+   "kind": "LECTURE",
+   "roomType": "ONLINE",
+   "offered": true,
+   "qualifiedInstructors": 1
+  },
+  {
+   "courseId": 58,
+   "code": "0616151",
+   "name": "أساسيات الأمن السيبراني",
+   "hours": 3,
+   "kind": "LECTURE",
+   "roomType": "LAB",
+   "offered": true,
+   "qualifiedInstructors": 1
+  },
+  {
+   "courseId": 60,
+   "code": "0616212",
+   "name": "برمجة الأمن السيبراني والذكاء الاصطناعي",
+   "hours": 3,
+   "kind": "LECTURE",
+   "roomType": "LAB",
+   "offered": true,
+   "qualifiedInstructors": 1
+  },
+  {
+   "courseId": 74,
+   "code": "0616352",
+   "name": "التشفير",
+   "hours": 3,
+   "kind": "LECTURE",
+   "roomType": "CLASSROOM",
+   "offered": true,
+   "qualifiedInstructors": 2
+  },
+  {
+   "courseId": 75,
+   "code": "0616353",
+   "name": "بروتوكولات الاتصالات الأمنة",
+   "hours": 3,
+   "kind": "LECTURE",
+   "roomType": "CLASSROOM",
+   "offered": true,
+   "qualifiedInstructors": 2
+  },
+  {
+   "courseId": 76,
+   "code": "0616390",
+   "name": "التدريب الميداني",
+   "hours": 3,
+   "kind": "FIELD_TRAINING",
+   "roomType": "NO_ROOM",
+   "offered": true,
+   "qualifiedInstructors": 1
+  },
+  {
+   "courseId": 79,
+   "code": "0512443",
+   "name": "مختبر أمن الشبكات",
+   "hours": 1,
+   "kind": "LAB",
+   "roomType": "LAB",
+   "offered": true,
+   "qualifiedInstructors": 1
+  },
+  {
+   "courseId": 80,
+   "code": "0616451",
+   "name": "أمن البنية التحتية باستخدام لينكس",
+   "hours": 3,
+   "kind": "LECTURE",
+   "roomType": "CLASSROOM",
+   "offered": true,
+   "qualifiedInstructors": 2
+  },
+  {
+   "courseId": 81,
+   "code": "0616454",
+   "name": "أمن البيانات والبرمجيات باستخدام الذكاء الاصطناعي",
+   "hours": 3,
+   "kind": "LECTURE",
+   "roomType": "CLASSROOM",
+   "offered": true,
+   "qualifiedInstructors": 2
+  },
+  {
+   "courseId": 82,
+   "code": "0616462",
+   "name": "تطبيقات الحوسبة السحابية باستخدام الذكاء الاصطناعي",
+   "hours": 3,
+   "kind": "LECTURE",
+   "roomType": "CLASSROOM",
+   "offered": true,
+   "qualifiedInstructors": 2
+  },
+  {
+   "courseId": 83,
+   "code": "0616463",
+   "name": "الحوسبة السحابية المتقدمة",
+   "hours": 3,
+   "kind": "LECTURE",
+   "roomType": "CLASSROOM",
+   "offered": true,
+   "qualifiedInstructors": 2
+  },
+  {
+   "courseId": 84,
+   "code": "0616464",
+   "name": "أمن الحوسبة السحابية",
+   "hours": 3,
+   "kind": "LECTURE",
+   "roomType": "CLASSROOM",
+   "offered": true,
+   "qualifiedInstructors": 2
+  },
+  {
+   "courseId": 85,
+   "code": "0616490",
+   "name": "مشروع تخرج - الأمن السيبراني والحوسبة السحابية",
+   "hours": 3,
+   "kind": "GRADUATION_PROJECT",
+   "roomType": "NO_ROOM",
+   "offered": true,
+   "qualifiedInstructors": 2
+  },
+  {
+   "courseId": 88,
+   "code": "0616255",
+   "name": "إدارة المخاطر في الأمن السيبراني",
+   "hours": 3,
+   "kind": "LECTURE",
+   "roomType": "CLASSROOM",
+   "offered": false,
+   "qualifiedInstructors": 1
+  },
+  {
+   "courseId": 89,
+   "code": "0616259",
+   "name": "تحليل البرامج الخبيثة والهندسة العكسية",
+   "hours": 3,
+   "kind": "LECTURE",
+   "roomType": "CLASSROOM",
+   "offered": false,
+   "qualifiedInstructors": 1
+  },
+  {
+   "courseId": 90,
+   "code": "0616260",
+   "name": "تحليل البيانات",
+   "hours": 3,
+   "kind": "LECTURE",
+   "roomType": "CLASSROOM",
+   "offered": false,
+   "qualifiedInstructors": 1
+  },
+  {
+   "courseId": 97,
+   "code": "0616365",
+   "name": "الحوسبة الضبابية",
+   "hours": 3,
+   "kind": "LECTURE",
+   "roomType": "CLASSROOM",
+   "offered": false,
+   "qualifiedInstructors": 1
+  },
+  {
+   "courseId": 101,
+   "code": "0616457",
+   "name": "الاختراق الأخلاقي",
+   "hours": 3,
+   "kind": "LECTURE",
+   "roomType": "CLASSROOM",
+   "offered": false,
+   "qualifiedInstructors": 1
+  },
+  {
+   "courseId": 102,
+   "code": "0616458",
+   "name": "تحقيقات الأدلة الرقمية",
+   "hours": 3,
+   "kind": "LECTURE",
+   "roomType": "CLASSROOM",
+   "offered": false,
+   "qualifiedInstructors": 1
+  },
+  {
+   "courseId": 103,
+   "code": "0616466",
+   "name": "الحوسبة بدون خوادم",
+   "hours": 3,
+   "kind": "LECTURE",
+   "roomType": "CLASSROOM",
+   "offered": false,
+   "qualifiedInstructors": 1
+  },
+  {
+   "courseId": 104,
+   "code": "0616491",
+   "name": "موضوعات خاصة في الأمن السيبراني",
+   "hours": 3,
+   "kind": "LECTURE",
+   "roomType": "CLASSROOM",
+   "offered": false,
+   "qualifiedInstructors": 1
+  },
+  {
+   "courseId": 105,
+   "code": "0613102",
+   "name": "مقدمة في نظم المعلومات",
+   "hours": 3,
+   "kind": "LECTURE",
+   "roomType": "ONLINE",
+   "offered": true,
+   "qualifiedInstructors": 1
+  },
+  {
+   "courseId": 109,
+   "code": "0613390",
+   "name": "التدريب الميداني",
+   "hours": 3,
+   "kind": "FIELD_TRAINING",
+   "roomType": "NO_ROOM",
+   "offered": true,
+   "qualifiedInstructors": 1
+  },
+  {
+   "courseId": 114,
+   "code": "0613490",
+   "name": "مشروع تخرج - نظم المعلومات الحاسوبية",
+   "hours": 3,
+   "kind": "GRADUATION_PROJECT",
+   "roomType": "NO_ROOM",
+   "offered": true,
+   "qualifiedInstructors": 10
+  },
+  {
+   "courseId": 115,
+   "code": "0614323",
+   "name": "مواصفات وتصميم البرمجيات والتطبيقات",
+   "hours": 3,
+   "kind": "LECTURE",
+   "roomType": "LAB",
+   "offered": true,
+   "qualifiedInstructors": 1
+  },
+  {
+   "courseId": 120,
+   "code": "0614363",
+   "name": "معمارية البرمجيات",
+   "hours": 3,
+   "kind": "LECTURE",
+   "roomType": "CLASSROOM",
+   "offered": false,
+   "qualifiedInstructors": 1
+  },
+  {
+   "courseId": 124,
+   "code": "0613452",
+   "name": "مستودعات البيانات",
+   "hours": 3,
+   "kind": "LECTURE",
+   "roomType": "CLASSROOM",
+   "offered": false,
+   "qualifiedInstructors": 1
+  },
+  {
+   "courseId": 125,
+   "code": "0614453",
+   "name": "الطرق الرسمية في هندسة البرمجيات",
+   "hours": 3,
+   "kind": "LECTURE",
+   "roomType": "CLASSROOM",
+   "offered": false,
+   "qualifiedInstructors": 1
+  },
+  {
+   "courseId": 127,
+   "code": "0613491",
+   "name": "موضوعات خاصة في نظم المعلومات",
+   "hours": 3,
+   "kind": "LECTURE",
+   "roomType": "ONLINE",
+   "offered": true,
+   "qualifiedInstructors": 1
+  },
+  {
+   "courseId": 138,
+   "code": "0614390",
+   "name": "التدريب الميداني",
+   "hours": 3,
+   "kind": "FIELD_TRAINING",
+   "roomType": "NO_ROOM",
+   "offered": true,
+   "qualifiedInstructors": 1
+  },
+  {
+   "courseId": 139,
+   "code": "0614445",
+   "name": "تطوير البرمجيات وتوثيقها",
+   "hours": 3,
+   "kind": "LECTURE",
+   "roomType": "CLASSROOM",
+   "offered": true,
+   "qualifiedInstructors": 1
+  },
+  {
+   "courseId": 140,
+   "code": "0614448",
+   "name": "فحص البرمجيات والأنظمة الذكية",
+   "hours": 3,
+   "kind": "LECTURE",
+   "roomType": "LAB",
+   "offered": true,
+   "qualifiedInstructors": 1
+  },
+  {
+   "courseId": 141,
+   "code": "0614490",
+   "name": "مشروع تخرج - هندسة البرمجيات",
+   "hours": 3,
+   "kind": "GRADUATION_PROJECT",
+   "roomType": "NO_ROOM",
+   "offered": true,
+   "qualifiedInstructors": 10
+  },
+  {
+   "courseId": 142,
+   "code": "0614442",
+   "name": "تقنيات إعادة هندسة البرمجيات",
+   "hours": 3,
+   "kind": "LECTURE",
+   "roomType": "CLASSROOM",
+   "offered": false,
+   "qualifiedInstructors": 1
+  },
+  {
+   "courseId": 143,
+   "code": "0614491",
+   "name": "موضوعات خاصة في هندسة البرمجيات",
+   "hours": 3,
+   "kind": "LECTURE",
+   "roomType": "ONLINE",
+   "offered": true,
+   "qualifiedInstructors": 1
+  }
+ ],
+ "notOffered": [
+  {
+   "code": "0616212",
+   "name": "برمجة الأمن السيبراني والذكاء الاصطناعي",
+   "students": 3,
+   "reason": "عدد طلبة قليل"
+  },
+  {
+   "code": "0511336",
+   "name": "مختبر شبكات الحاسوب",
+   "students": 0,
+   "reason": "لا يوجد طلبة"
+  },
+  {
+   "code": "0512443",
+   "name": "مختبر أمن الشبكات",
+   "students": 0,
+   "reason": "لا يوجد طلبة"
+  },
+  {
+   "code": "0615491",
+   "name": "موضوعات خاصة في علم البيانات والذكاء الاصطناعي",
+   "students": 0,
+   "reason": "لا يوجد طلبة"
+  },
+  {
+   "code": "0616352",
+   "name": "التشفير",
+   "students": 0,
+   "reason": "لا يوجد طلبة"
+  },
+  {
+   "code": "0616353",
+   "name": "بروتوكولات الاتصالات الآمنة",
+   "students": 0,
+   "reason": "لا يوجد طلبة"
+  },
+  {
+   "code": "0616390",
+   "name": "التدريب الميداني",
+   "students": 0,
+   "reason": "لا يوجد طلبة"
+  },
+  {
+   "code": "0616451",
+   "name": "أمن البنية التحتية باستخدام لينكس",
+   "students": 0,
+   "reason": "لا يوجد طلبة"
+  },
+  {
+   "code": "0616454",
+   "name": "أمن البيانات والبرمجيات باستخدام آر",
+   "students": 0,
+   "reason": "لا يوجد طلبة"
+  },
+  {
+   "code": "0616462",
+   "name": "تطبيقات الحوسبة السحابية باستخدام آر",
+   "students": 0,
+   "reason": "لا يوجد طلبة"
+  },
+  {
+   "code": "0616463",
+   "name": "الحوسبة السحابية المتقدمة",
+   "students": 0,
+   "reason": "لا يوجد طلبة"
+  },
+  {
+   "code": "0616464",
+   "name": "أمن الحوسبة السحابية",
+   "students": 0,
+   "reason": "لا يوجد طلبة"
+  },
+  {
+   "code": "0616490",
+   "name": "مشروع تخرج - الأمن السيبراني والحوسبة السحابية",
+   "students": 0,
+   "reason": "لا يوجد طلبة"
+  },
+  {
+   "code": "0612341",
+   "name": "برمجة الإنترنت",
+   "students": 0,
+   "reason": "غير مفعّلة"
+  },
+  {
+   "code": "0612435",
+   "name": "أمن الحاسوب والشبكات",
+   "students": 0,
+   "reason": "غير مفعّلة"
+  },
+  {
+   "code": "0613324",
+   "name": "نمذجة ومحاكاة النظم",
+   "students": 0,
+   "reason": "غير مفعّلة"
+  },
+  {
+   "code": "0613443",
+   "name": "تطوير تطبيقات الهواتف الذكية",
+   "students": 0,
+   "reason": "غير مفعّلة"
+  },
+  {
+   "code": "0613445",
+   "name": "تطبيقات الذكاء الاصطناعي في التجارة",
+   "students": 0,
+   "reason": "غير مفعّلة"
+  },
+  {
+   "code": "0613452",
+   "name": "مستودعات البيانات",
+   "students": 0,
+   "reason": "غير مفعّلة"
+  },
+  {
+   "code": "0613456",
+   "name": "إدارة نظم قواعد البيانات",
+   "students": 0,
+   "reason": "غير مفعّلة"
+  },
+  {
+   "code": "0613457",
+   "name": "مختبر إدارة نظم قواعد البيانات",
+   "students": 0,
+   "reason": "غير مفعّلة"
+  },
+  {
+   "code": "0614101",
+   "name": "التسويق الإلكتروني",
+   "students": 0,
+   "reason": "غير مفعّلة"
+  },
+  {
+   "code": "0614363",
+   "name": "معمارية البرمجيات",
+   "students": 0,
+   "reason": "غير مفعّلة"
+  },
+  {
+   "code": "0614442",
+   "name": "تقنيات إعادة هندسة البرمجيات",
+   "students": 0,
+   "reason": "غير مفعّلة"
+  },
+  {
+   "code": "0614453",
+   "name": "الطرق الرسمية في هندسة البرمجيات",
+   "students": 0,
+   "reason": "غير مفعّلة"
+  },
+  {
+   "code": "0615334",
+   "name": "الحوسبة عالية الأداء والبيانات الضخمة",
+   "students": 0,
+   "reason": "غير مفعّلة"
+  },
+  {
+   "code": "0615354",
+   "name": "الروبوتات المتنقلة الذكية",
+   "students": 0,
+   "reason": "غير مفعّلة"
+  },
+  {
+   "code": "0615433",
+   "name": "إنترنت الأشياء",
+   "students": 0,
+   "reason": "غير مفعّلة"
+  },
+  {
+   "code": "0615441",
+   "name": "ذكاء الأعمال",
+   "students": 0,
+   "reason": "غير مفعّلة"
+  },
+  {
+   "code": "0615442",
+   "name": "نمذجة البيانات ومحاكاتها",
+   "students": 0,
+   "reason": "غير مفعّلة"
+  },
+  {
+   "code": "0616255",
+   "name": "إدارة المخاطر في الأمن السيبراني",
+   "students": 0,
+   "reason": "غير مفعّلة"
+  },
+  {
+   "code": "0616259",
+   "name": "تحليل البرامج الخبيثة والهندسة العكسية",
+   "students": 0,
+   "reason": "غير مفعّلة"
+  },
+  {
+   "code": "0616260",
+   "name": "تحليل البيانات",
+   "students": 0,
+   "reason": "غير مفعّلة"
+  },
+  {
+   "code": "0616361",
+   "name": "أمان سلاسل الكتل (Blockchain)",
+   "students": 0,
+   "reason": "غير مفعّلة"
+  },
+  {
+   "code": "0616365",
+   "name": "الحوسبة الضبابية",
+   "students": 0,
+   "reason": "غير مفعّلة"
+  },
+  {
+   "code": "0616457",
+   "name": "الاختراق الأخلاقي",
+   "students": 0,
+   "reason": "غير مفعّلة"
+  },
+  {
+   "code": "0616458",
+   "name": "تحقيقات الأدلة الرقمية",
+   "students": 0,
+   "reason": "غير مفعّلة"
+  },
+  {
+   "code": "0616466",
+   "name": "الحوسبة بدون خوادم",
+   "students": 0,
+   "reason": "غير مفعّلة"
+  },
+  {
+   "code": "0616491",
+   "name": "موضوعات خاصة في الأمن السيبراني",
+   "students": 0,
+   "reason": "غير مفعّلة"
+  }
+ ],
+ "rules": {
+  "minimumSectionFillPercent": 50,
+  "minimumCourseFillPercent": 30,
+  "extraOnlyAfterBaseFull": true,
+  "extraSharedEvenly": true,
+  "studentsMayMissCourses": true,
+  "sectionsMayHaveNoTeacher": true
+ },
+ "limits": {
+  "cores": 8,
+  "ramMb": 30720,
+  "timeLimitMinutes": 120
+ },
+ "machine": {
+  "cores": 12,
+  "ramMb": 32768,
+  "os": "win32",
+  "ramConfigurable": false
+ }
+}
